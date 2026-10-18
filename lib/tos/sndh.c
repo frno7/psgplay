@@ -125,6 +125,9 @@ int32_t xbios_trap(uint8_t *sp)
 		xbios_xbtimer(STACK_ARG16(sp, 2), STACK_ARG16(sp, 4),
 			STACK_ARG16(sp, 6), STACK_ARGPT(sp, 8));
 		return 0;
+
+	case XBIOS_blitmode:
+		return BLIT_HARD | BLIT_SOFT;
 	}
 
 	return 0;

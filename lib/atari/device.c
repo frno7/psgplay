@@ -7,6 +7,7 @@
 #include "internal/struct.h"
 #include "internal/types.h"
 
+#include "atari/blitter.h"
 #include "atari/bus.h"
 #include "atari/cpu.h"
 #include "atari/fdc.h"
@@ -138,6 +139,7 @@ void device_reset(struct machine *machine)
 			{ .device = &psg_device     },
 			{ .device = &sound_device   },
 			{ .device = &mixer_device   },
+			{ .device = &blitter_device },
 			{ .device = &fdc_device     },
 			{ .device = &cpu_device     },
 		}

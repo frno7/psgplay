@@ -164,7 +164,7 @@ Trace options:
 
     --trace-output=<file>  write trace events to file (default stdout)
     --trace=<device>,...   trace device operations of SNDH file and exit:
-                           all cpu hlt irq mfp psg ram reg rom snd trp wch zro
+                           all blt cpu hlt irq mfp psg ram reg rom snd trp wch zro
 
 Notes:
 
@@ -355,7 +355,7 @@ The [SNDH file format](https://github.com/frno7/psgplay/blob/main/doc/sndhv21.tx
 is an [Atari ST](https://en.wikipedia.org/wiki/Atari_ST)
 machine code executable form of music. A substantial part of Atari ST
 hardware must be emulated to play such files using other kinds of computers.
-The five most complex parts emulated in software by PSG play are:
+The most complex parts emulated in software by PSG play are:
 
 - the [Motorola 68000](https://en.wikipedia.org/wiki/Motorola_68000)
   processor, via the [Musashi](https://github.com/kstenerud/Musashi) library
@@ -370,7 +370,9 @@ The five most complex parts emulated in software by PSG play are:
   [Atari STE](https://en.wikipedia.org/wiki/Atari_ST#STE) in
   [`lib/cf300588/module/cf300588-sound.c`](https://github.com/frno7/cf300588/blob/main/module/cf300588-sound.c);
 - the LMC1992 mixer of the [Atari STE](https://en.wikipedia.org/wiki/Atari_ST#STE_models)
-  in [`lib/atari/mixer.c`](https://github.com/frno7/psgplay/tree/main/lib/atari/mixer.c).
+  in [`lib/atari/mixer.c`](https://github.com/frno7/psgplay/tree/main/lib/atari/mixer.c);
+- the MM9092V blitter of the [Atari STE](https://en.wikipedia.org/wiki/Atari_ST#STE_models)
+  in [`lib/cf9092/module/cf9092.c`](https://github.com/frno7/cf9092/blob/main/module/cf9092.c).
 
 The digital emulation is currently fairly accurate, aiming to be within the
 variation of the compatible models of original Atari hardware. The analogue

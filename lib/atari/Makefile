@@ -3,6 +3,7 @@
 lib/atari/ram.c lib/atari/rom.c: $(LIBPSGPLAY_TOS_HEADER)
 
 ATARI_SRC := $(addprefix lib/atari/,					\
+	blitter.c							\
 	bus.c								\
 	cpu.c								\
 	dac.c								\
@@ -24,4 +25,5 @@ ATARI_SRC := $(addprefix lib/atari/,					\
 	system-variable.c)						\
 	$(CF2149_SRC)							\
 	$(CF68901_SRC)							\
-	$(CF300588_SOUND_SRC)
+	$(CF300588_SOUND_SRC)						\
+	$(CF9092_SRC)

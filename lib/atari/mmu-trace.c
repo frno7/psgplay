@@ -39,6 +39,8 @@ static void mmu_trace(struct machine *machine,
 		goto trace;
 	if (strcmp(dev->name, "mfp") == 0 && TRACE_ENABLE(machine->trace, MFP))
 		goto trace;
+	if (strcmp(dev->name, "blt") == 0 && TRACE_ENABLE(machine->trace, BLT))
+		goto trace;
 	if (strcmp(dev->name, "ram") == 0 && TRACE_ENABLE(machine->trace, RAM))
 		goto trace;
 	if (strcmp(dev->name, "rom") == 0 && TRACE_ENABLE(machine->trace, ROM))

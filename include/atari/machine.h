@@ -15,6 +15,7 @@
 #include "cf2149/module/cf2149.h"
 #include "cf300588/module/cf300588-sound.h"
 #include "cf68901/module/cf68901.h"
+#include "cf9092/module/cf9092.h"
 #include "m68k/m68kcpu.h"
 
 #define CPU_FREQUENCY (ATARI_STE_PAL_MCLK / ATARI_STE_CPU_CLK_DIV)
@@ -160,6 +161,10 @@ struct machine {
 			void *record_arg;
 		} output;
 	} sound;
+
+	struct {
+		struct cf9092_module cf9092;
+	} blitter;
 };
 
 uint64_t cycle_transform(uint64_t to_frequency, uint64_t from_frequency, uint64_t cycle);

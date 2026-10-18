@@ -10,3 +10,6 @@
 [submodule "lib/cf300588"]
 	path = lib/cf300588
 	url = ../cf300588
+[submodule "lib/cf9092"]
+	path = lib/cf9092
+	url = ../cf9092
