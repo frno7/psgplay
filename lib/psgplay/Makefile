@@ -66,7 +66,7 @@ LIBPSGPLAY_SOFLAGS = -shared -Wl,-soname,libpsgplay.$(SHLIB_EXT).$(PSGPLAY_VERSI
 endif
 
 $(LIBPSGPLAY_SHARED): $(LIBPSGPLAY_OBJ)
-	$(QUIET_CC)$(HOST_CC) $(LIBPSGPLAY_SOFLAGS) -o $@ $^
+	$(QUIET_CC)$(HOST_CC) $(LIBPSGPLAY_SOFLAGS) $(HOST_SOFLAGS) -o $@ $^
 
 .PHONY: lib-shared
 lib-shared: $(LIBPSGPLAY_SHARED)
