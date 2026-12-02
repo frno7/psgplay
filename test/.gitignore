@@ -5,3 +5,5 @@
 /*.sha256
 /*.tmp
 /cplusplus
+!/trivial.sndh
+/trivial.output

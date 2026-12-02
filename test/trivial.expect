@@ -1,0 +1,10 @@
+path test/trivial.sndh
+tag field ## 2
+tag field TITL Music
+tag field COMM Pitch Tone
+tag field YEAR 2025
+tag field !#SN 1 A4 pitch standard A440 440 Hz
+tag field !#SN 2 C4 middle C 262 Hz
+tag field TC 200
+header size 126
+data size 363

@@ -89,7 +89,7 @@ Build a cross-compiled program for the MIPS/R5900 architecture:
 
 In addition, review script/compile for more examples.
 
-Test and verification targets and options (requires TARGET_COMPILE=m68k-elf-):
+Test and verification targets and options (most require TARGET_COMPILE=m68k-elf-):
 
   test            - compile all tests for PSG play
   verify          - compile and verify all tests for PSG play

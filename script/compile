@@ -84,7 +84,7 @@ arch()
 		;;
 	x86_64)
 		gcc --version | sed -n 1p
-		make_jv S=1 ALSA=1 CC=gcc all test
+		make_jv S=1 ALSA=1 CC=gcc all test verify
 		clean
 
 		clang --version | sed -n 1p

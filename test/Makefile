@@ -48,6 +48,8 @@ OTHER_CLEAN += $(PSGPLAY_TEST_ELF) $(PSGPLAY_TEST_SNDH)			\
 PSGPLAY_TEST = ./$(PSGPLAY)
 PSGPLAY_TEST_FLAGS =
 
+.PHONY: verify
+
 ifdef TARGET_CC
 
 PSGPLAY_TEST_sndh_tune ?= $(shell echo "$(1)" | sed 's/^.*-\([0-9]\+\).*$$/\1/')
@@ -97,7 +99,6 @@ test-png: $(PSGPLAY_TEST_PNG)
 .PHONY: test-report
 test-report: $(PSGPLAY_TEST_REPORT)
 
-.PHONY: verify
 verify: $(PSGPLAY_TEST_VERIFY_TUNE)
 
 .PHONY: report
@@ -234,3 +235,14 @@ $(PSGPLAY_TEST_CPLUSPLUS): $(PSGPLAY_TEST_CPLUSPLUS_OBJ) $(LIBPSGPLAY_SHARED)
 
 ALL_OBJ += $(PSGPLAY_TEST_CPLUSPLUS_OBJ)
 OTHER_CLEAN += $(PSGPLAY_TEST_CPLUSPLUS)
+
+PSGPLAY_TEST_TRIVIAL_SNDH := $(addprefix $(PSGPLAY_test_dir),trivial.sndh)
+.PHONY: verify-trivial
+verify-trivial: $(PSGPLAY_TEST)
+	$(QUIET_VERIFY)$(PSGPLAY_TEST) --info				\
+		$(PSGPLAY_TEST_TRIVIAL_SNDH)				\
+		>$(PSGPLAY_TEST_TRIVIAL_SNDH:%.sndh=%.output)
+	@cmp --quiet $(PSGPLAY_TEST_TRIVIAL_SNDH:%.sndh=%.output)	\
+		     $(PSGPLAY_TEST_TRIVIAL_SNDH:%.sndh=%.expect)
+OTHER_CLEAN += $(PSGPLAY_TEST_TRIVIAL_SNDH:%.sndh=%.output)
+verify: verify-trivial
