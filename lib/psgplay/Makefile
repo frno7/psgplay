@@ -56,6 +56,9 @@ LIBPSGPLAY_SHARED := lib/psgplay/libpsgplay.$(SHLIB_EXT)
 $(LIBPSGPLAY_STATIC): $(LIBPSGPLAY_OBJ)
 	$(QUIET_AR)$(HOST_AR) $(HOST_ARFLAGS) $@ $^
 
+.PHONY: lib-static
+lib-static: $(LIBPSGPLAY_STATIC)
+
 ifeq (Darwin,$(BUILD_SYSTEM))
 LIBPSGPLAY_SOFLAGS = -dynamiclib -install_name @rpath/libpsgplay.$(PSGPLAY_VERSION_MAJOR).$(SHLIB_EXT)
 else
@@ -64,6 +67,9 @@ endif
 
 $(LIBPSGPLAY_SHARED): $(LIBPSGPLAY_OBJ)
 	$(QUIET_CC)$(HOST_CC) $(LIBPSGPLAY_SOFLAGS) -o $@ $^
+
+.PHONY: lib-shared
+lib-shared: $(LIBPSGPLAY_SHARED)
 
 LIBPSGPLAY_PC := lib/psgplay/libpsgplay.pc
 

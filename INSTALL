@@ -3,6 +3,8 @@ Makefile targets:
   all             - compile PSG play, libraries and examples (default)
   install         - install PSG play, libraries and manual page
   psgplay         - compile PSG play for Linux or Mac OS
+  lib-static      - compile static PSG play library
+  lib-shared      - compile shared PSG play library
   PSGPLAY.TOS     - compile PSG play for the Atari ST (requires TARGET_COMPILE)
   web             - compile for Javascript and Webassembly
   example         - compile examples using the PSG play library
