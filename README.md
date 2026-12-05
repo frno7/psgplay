@@ -23,10 +23,11 @@ SNDH music files can be played with PSG play in several ways:
 - This repository has a `psgplay` program which can play SNDH files with
   a simple command and text interface. It’s intended as a demonstration,
   for Linux, Mac and BSD operating systems. The main intent is rather to
-  link the PSG play library with other music players, described in the
-  following.
-- [Cowbell](https://github.com/demozoo/cowbell) is a web player for
-  [Demozoo](https://demozoo.org/).
+  link the PSG play library with other music players, described alphabetically:
+- [16bit player](https://nexus0.net/pub/sw/16bitplayer/) is a free software
+  music player, especially for [chiptunes](https://en.wikipedia.org/wiki/Chiptune).
+- [Cowbell](https://github.com/demozoo/cowbell) is a free software web music
+  player for [Demozoo](https://demozoo.org/).
   [Example](https://demozoo.org/music/114756/). Cowbell is also used
   for the [SNDH archive](http://sndh.atari.org/).
 - [Music Player Daemon](https://en.wikipedia.org/wiki/Music_Player_Daemon) (MPD)
@@ -38,6 +39,8 @@ SNDH music files can be played with PSG play in several ways:
 - [Rewamp](https://rewamp.app/) is a free software music player,
   especially for games and [demoscene](https://en.wikipedia.org/wiki/Demoscene)
   music.
+- [SoniqBoom](https://github.com/SFCyris/SoniqBoom) is a free software
+  music player.
 
 # How to download
 
