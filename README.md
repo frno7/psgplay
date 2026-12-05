@@ -12,8 +12,8 @@ and files in the [SNDH archive](http://sndh.atari.org/).
 # What to play
 
 The [SNDH archive](http://sndh.atari.org/) is a large repository of more than
-5,900 SNDH music files by more than 600 composers. Each file often has several
-tracks, bringing the grand total to more than 11,000 tracks, available for
+6,000 SNDH music files by more than 600 composers. Each file often has several
+tracks, bringing the grand total to more than 12,000 tracks, available for
 [download](https://sndh.atari.org/download.php) in a convenient zip.
 
 # How to play
