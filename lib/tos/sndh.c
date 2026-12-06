@@ -13,6 +13,7 @@
 #include <asm/snd/dma.h>
 #include <tos/cookie.h>
 #include <tos/system-variable.h>
+#include <tos/xbios.h>
 
 #include "internal/compare.h"
 #include "internal/macro.h"
@@ -76,8 +77,38 @@ uint32_t gemdos_trap(uint8_t *sp)
 	return 0;
 }
 
-uint32_t xbios_trap(void)
+#define CASE_XBTIMER(T_, t_, ab_, exception)				\
+	XB_TIMER##T_:							\
+		*((volatile uint32_t **)(exception)) = vptr;		\
+		mfp_wrs_t##t_##cr({ .ctrl = ctrl });			\
+		mfp_wrs_t##t_##dr({ .count = data });			\
+		mfp_sets_ie##ab_({ .timer_##t_ = true }); 		\
+		mfp_clrs_ip##ab_({ .timer_##t_ = true }); 		\
+		mfp_clrs_is##ab_({ .timer_##t_ = true }); 		\
+		mfp_sets_im##ab_({ .timer_##t_ = true }); 		\
+		break
+
+void xbios_xbtimer(int16_t timer, int16_t ctrl, int16_t data, void *vptr)
 {
+	switch (timer) {
+	case CASE_XBTIMER(A, a, ra, 0x134);
+	case CASE_XBTIMER(B, b, ra, 0x120);
+	case CASE_XBTIMER(C, c, rb, 0x114);
+	case CASE_XBTIMER(D, d, rb, 0x110);
+	default:
+		return;
+	}
+}
+
+uint32_t xbios_trap(uint8_t *sp)
+{
+	switch (STACK_ARG16(sp, 0)) {
+	case 31:
+		xbios_xbtimer(STACK_ARG16(sp, 2), STACK_ARG16(sp, 4),
+			STACK_ARG16(sp, 6), (void *)STACK_ARG32(sp, 8));
+		return 0;
+	}
+
 	return 0;
 }
 
