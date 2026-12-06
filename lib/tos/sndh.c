@@ -54,6 +54,9 @@ static struct {
 	bool play;
 } timer_state;
 
+#define STACK_ARG16(sp, offset) (*(uint16_t*)&sp[offset])
+#define STACK_ARG32(sp, offset) (*(uint32_t*)&sp[offset])
+
 static uint32_t gemdos_malloc(const uint32_t amount)
 {
 	const uint32_t address = (__system_variables->_membot & ~(uint32_t)0xf) + 0x10;
@@ -65,9 +68,9 @@ static uint32_t gemdos_malloc(const uint32_t amount)
 
 uint32_t gemdos_trap(uint8_t *sp)
 {
-	switch (*(uint16_t*)sp) {
-		case 72:
-			return gemdos_malloc(*(uint32_t*)&sp[2]);
+	switch (STACK_ARG16(sp, 0)) {
+	case 72:
+		return gemdos_malloc(STACK_ARG32(sp, 2));
 	}
 
 	return 0;
