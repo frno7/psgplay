@@ -19,8 +19,9 @@
 	dev(reg, REG,  6)						\
 	dev(rom, ROM,  7)						\
 	dev(snd, SND,  8)						\
-	dev(wch, WCH,  9)						\
-	dev(zro, ZRO, 10)
+	dev(trp, TRP,  9)						\
+	dev(wch, WCH, 10)						\
+	dev(zro, ZRO, 11)
 
 enum trace_device {
 	TRACE_DEVICE_NONE = 0,

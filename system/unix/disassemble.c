@@ -32,6 +32,11 @@
 #include "system/unix/remake.h"
 #include "system/unix/string.h"
 
+#include "toslibc/tos/bios-call.h"
+#include "toslibc/tos/gemdos-call.h"
+#include "toslibc/tos/xbios-call.h"
+#include "toslibc/tos/xgemdos-call.h"
+
 struct memory {
 	enum memory_type {
 		MEMORY_UNDEFINED,
@@ -845,6 +850,46 @@ static void wch_trace(struct machine *machine,
 		fprintf(machine->trace->file, "wch %8" PRIu64 " %7x: sndh play\n", c, pc);
 }
 
+static void trp_trace(struct machine *machine,
+	uint32_t pc, union m68kda_insn insn)
+{
+	if (!TRACE_ENABLE(machine->trace, TRP))
+		return;
+
+	if ((insn.word & 0xfff0) != 0x4E40)	/* trap */
+		return;
+
+	const uint64_t c = machine_cycle(machine);
+	const uint32_t isp = m68k_get_reg(&machine->cpu.m68k, NULL, M68K_REG_ISP);
+
+	const char *type =
+		insn.imm4.d ==  1 ? "gemdos"  :
+		insn.imm4.d ==  2 ? "xgemdos" :
+		insn.imm4.d == 13 ? "bios"    :
+		insn.imm4.d == 14 ? "xbios"   : "-";
+	const uint16_t call = probe_read_memory_16(machine, isp);
+
+	const char *name;
+	switch ((call << 4) | insn.imm4.d) {
+#define CALL_NAME(type_, opcode_, name_)				\
+	case (opcode_ << 4) | (type_): name = #name_; break;
+#define GEMDOS_CALL_NAME(opcode_, rtype_, name_, ...)  CALL_NAME( 1, opcode_, name_);
+#define XGEMDOS_CALL_NAME(opcode_, rtype_, name_, ...) CALL_NAME( 2, opcode_, name_);
+#define BIOS_CALL_NAME(opcode_, rtype_, name_, ...)    CALL_NAME(13, opcode_, name_);
+#define XBIOS_CALL_NAME(opcode_, rtype_, name_, ...)   CALL_NAME(14, opcode_, name_);
+
+GEMDOS_CALL(GEMDOS_CALL_NAME)
+XGEMDOS_CALL(XGEMDOS_CALL_NAME)
+BIOS_CALL(BIOS_CALL_NAME)
+XBIOS_CALL(XBIOS_CALL_NAME)
+	default:
+		name = "-";
+	}
+
+	fprintf(machine->trace->file, "trp %8" PRIu64 " %7x: trap %d %s %d %s\n",
+		c, pc, insn.imm4.d, type, call, name);
+}
+
 static void cpu_instruction_trace(uint32_t pc, void *arg)
 {
 	struct insn_arg *insn_arg = arg;
@@ -897,6 +942,9 @@ static void cpu_instruction_trace(uint32_t pc, void *arg)
 
 	if (TRACE_ENABLE(&insn_arg->options->trace, CPU))
 		fprintf(insn_arg->machine->trace->file, "%s\n", trace->sb.s);
+
+	if (TRACE_ENABLE(&insn_arg->options->trace, TRP))
+		trp_trace(insn_arg->machine, pc, insn);
 
 	check_stack_bounds(trace, insn_arg->machine, insn_arg->options);
 }
