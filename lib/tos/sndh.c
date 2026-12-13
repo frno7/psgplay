@@ -55,23 +55,36 @@ static struct {
 	bool play;
 } timer_state;
 
+static struct {
+	uint32_t brk;
+	uint32_t alloc;
+} heap;
+
 #define STACK_ARG16(sp, offset) (*(uint16_t*)&sp[offset])
 #define STACK_ARG32(sp, offset) (*(uint32_t*)&sp[offset])
 
 static uint32_t gemdos_malloc(const uint32_t amount)
 {
-	const uint32_t address = (__system_variables->_membot & ~(uint32_t)0xf) + 0x10;
+	heap.alloc = heap.brk;
+	heap.brk += ALIGN(amount, 4);
 
-	__system_variables->_membot = address + amount;
+	return heap.alloc;
+}
 
-	return address;
+static uint32_t gemdos_free(const uint32_t address)
+{
+	/* As a simplification, only the latest malloc can be freed. */
+	if (heap.alloc == address)
+		heap.brk = heap.alloc;
+
+	return 0;
 }
 
 uint32_t gemdos_trap(uint8_t *sp)
 {
 	switch (STACK_ARG16(sp, 0)) {
-	case 72:
-		return gemdos_malloc(STACK_ARG32(sp, 2));
+	case 72: return gemdos_malloc(STACK_ARG32(sp, 2));
+	case 73: return gemdos_free(STACK_ARG32(sp, 2));
 	}
 
 	return 0;
@@ -253,7 +266,8 @@ void start(size_t size, void *sndh, uint32_t track, uint32_t timer_)
 
 	file = (struct sndh_file) { .size = size, .sndh = sndh };
 
-	__system_variables->_membot = (uint32_t)sndh + size + 1024;
+	heap.brk = heap.alloc = ALIGN((uint32_t)sndh + size + 1024, 4);
+
 	__system_variables->nvbls = ARRAY_SIZE(vblqueue);
 	__system_variables->_vblqueue = vblqueue;
 	__system_variables->_p_cookies = cookie_jar;
