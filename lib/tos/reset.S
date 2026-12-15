@@ -80,6 +80,12 @@ _rom:	bra.s	.reset
 
 .macro	trap	name
 .\name:
+	/*
+	 * BIOS, GEMDOS and XBIOS clobber d0-d2/a0-a2 and save d3-d7/a3-a7.
+	 * C calling convention clobbers d0-d1/a0-a1 and saves d2-d7/a2-a7.
+	 *
+	 * All return in d0, and C calling convention may also return in a0.
+	 */
 	move.l	sp,-(sp)
 	addq.l	#6,(sp)		/* skip SR and PC saved by the trap */
 	jsr	\name\()_trap
