@@ -42,11 +42,16 @@ _rom:	bra.s	.reset
 	lea	_ssp_top,sp	/* Set a valid supervisor stack pointer */
 	move.b	#0x40,0xfffa17	/* Set MFP exception vector base, SEI=0 */
 
-	/* Ignore all exceptions by default */
+	/* Halt on exception vectors */
 	move.l	#0x8,a1
-.loop:	move.l	#.ignore,(a1)+
-	cmp.l	#0x13c,a1
-	bne.s	.loop
+.0:	move.l	#.halt,(a1)+
+	cmp.l	#0x64,a1
+	bne.s	.0
+
+	/* Ignore other exceptions */
+.1:	move.l	#.ignore,(a1)+
+	cmp.l	#0x140,a1
+	bne.s	.1
 
 	/*
 	 * Initially disable noise and tone in IOMIX PSG register as some
