@@ -6,134 +6,134 @@
 #include "internal/types.h"
 
 #define EXCEPTION_VECTOR(e)						\
-	e(  0, "Reset initial interrupt stack pointer")			\
-	e(  1, "Reset initial program counter")				\
-	e(  2, "Access fault")						\
-	e(  3, "Address error")						\
-	e(  4, "Illegal instruction")					\
-	e(  5, "Integer divide by zero")				\
-	e(  6, "CHK instruction")					\
-	e(  7, "TRAPV instruction")					\
-	e(  8, "Privilege violation")					\
-	e(  9, "Trace")							\
-	e( 10, "Line 1010 emulator")					\
-	e( 11, "Line 1111 emulator")					\
-	e( 12, "Reserved")						\
-	e( 13, "Reserved")						\
-	e( 14, "Reserved")						\
-	e( 15, "Uninitialized interrupt")				\
-	e( 16, "Reserved")						\
-	e( 17, "Reserved")						\
-	e( 18, "Reserved")						\
-	e( 19, "Reserved")						\
-	e( 20, "Reserved")						\
-	e( 21, "Reserved")						\
-	e( 22, "Reserved")						\
-	e( 23, "Reserved")						\
-	e( 24, "Spurious interrupt")					\
-	e( 25, "Interrupt level 1")					\
-	e( 26, "Interrupt level 2 HBL")					\
-	e( 27, "Interrupt level 3")					\
-	e( 28, "Interrupt level 4 VBL")					\
-	e( 29, "Interrupt level 5")					\
-	e( 30, "Interrupt level 6 MFP")					\
-	e( 31, "Interrupt level 7")					\
-	e( 32, "Trap #0")						\
-	e( 33, "Trap #1 GEMDOS")					\
-	e( 34, "Trap #2 XGEMDOS")					\
-	e( 35, "Trap #3")						\
-	e( 36, "Trap #4")						\
-	e( 37, "Trap #5")						\
-	e( 38, "Trap #6")						\
-	e( 39, "Trap #7")						\
-	e( 40, "Trap #8")						\
-	e( 41, "Trap #9")						\
-	e( 42, "Trap #10")						\
-	e( 43, "Trap #11")						\
-	e( 44, "Trap #12")						\
-	e( 45, "Trap #13 BIOS")						\
-	e( 46, "Trap #14 XBIOS")					\
-	e( 47, "Trap #15")						\
-	e( 48, "Reserved")						\
-	e( 49, "Reserved")						\
-	e( 50, "Reserved")						\
-	e( 51, "Reserved")						\
-	e( 52, "Reserved")						\
-	e( 53, "Reserved")						\
-	e( 54, "Reserved")						\
-	e( 55, "Reserved")						\
-	e( 56, "Reserved")						\
-	e( 57, "Reserved")						\
-	e( 58, "Reserved")						\
-	e( 59, "Reserved")						\
-	e( 60, "Reserved")						\
-	e( 61, "Reserved")						\
-	e( 62, "Reserved")						\
-	e( 63, "Reserved")						\
-	e( 64, "Centronics busy")					\
-	e( 65, "RS-232 carrier detect")					\
-	e( 66, "RS-232 clear to send")					\
-	e( 67, "Blitter done")						\
-	e( 68, "MFP timer D")						\
-	e( 69, "MFP timer C")						\
-	e( 70, "ACIA keyboard processor")				\
-	e( 71, "Polled FDC/HDC")					\
-	e( 72, "MFP timer B")						\
-	e( 73, "RS-232 transmit error")					\
-	e( 74, "RS-232 transmit buffer empty")				\
-	e( 75, "RS-232 receive error")					\
-	e( 76, "RS-232 receive buffer full")				\
-	e( 77, "MFP timer A")						\
-	e( 78, "RS-232 ring indicator")					\
-	e( 79, "Monochrome monitor detect")				\
-	e( 80, "Reserved")						\
-	e( 81, "Reserved")						\
-	e( 82, "Reserved")						\
-	e( 83, "Reserved")						\
-	e( 84, "Reserved")						\
-	e( 85, "Reserved")						\
-	e( 86, "Reserved")						\
-	e( 87, "Reserved")						\
-	e( 88, "Reserved")						\
-	e( 89, "Reserved")						\
-	e( 90, "Reserved")						\
-	e( 91, "Reserved")						\
-	e( 92, "Reserved")						\
-	e( 93, "Reserved")						\
-	e( 94, "Reserved")						\
-	e( 95, "Reserved")						\
-	e( 96, "Reserved")						\
-	e( 97, "Reserved")						\
-	e( 98, "Reserved")						\
-	e( 99, "Reserved")						\
-	e(100, "Reserved")						\
-	e(101, "Reserved")						\
-	e(102, "Reserved")						\
-	e(103, "Reserved")						\
-	e(104, "Reserved")						\
-	e(105, "Reserved")						\
-	e(106, "Reserved")						\
-	e(107, "Reserved")						\
-	e(108, "Reserved")						\
-	e(109, "Reserved")						\
-	e(110, "Reserved")						\
-	e(111, "Reserved")						\
-	e(112, "Reserved")						\
-	e(113, "Reserved")						\
-	e(114, "Reserved")						\
-	e(115, "Reserved")						\
-	e(116, "Reserved")						\
-	e(117, "Reserved")						\
-	e(118, "Reserved")						\
-	e(119, "Reserved")						\
-	e(120, "Reserved")						\
-	e(121, "Reserved")						\
-	e(122, "Reserved")						\
-	e(123, "Reserved")						\
-	e(124, "Reserved")						\
-	e(125, "Reserved")						\
-	e(126, "Reserved")						\
-	e(127, "Reserved")						\
+	e(  0, "reset initial interrupt stack pointer")			\
+	e(  1, "reset initial program counter")				\
+	e(  2, "access fault")						\
+	e(  3, "address error")						\
+	e(  4, "illegal instruction")					\
+	e(  5, "integer divide by zero")				\
+	e(  6, "chk instruction")					\
+	e(  7, "trapv instruction")					\
+	e(  8, "privilege violation")					\
+	e(  9, "trace")							\
+	e( 10, "line 1010 emulator")					\
+	e( 11, "line 1111 emulator")					\
+	e( 12, "reserved")						\
+	e( 13, "reserved")						\
+	e( 14, "reserved")						\
+	e( 15, "uninitialized interrupt")				\
+	e( 16, "reserved")						\
+	e( 17, "reserved")						\
+	e( 18, "reserved")						\
+	e( 19, "reserved")						\
+	e( 20, "reserved")						\
+	e( 21, "reserved")						\
+	e( 22, "reserved")						\
+	e( 23, "reserved")						\
+	e( 24, "spurious interrupt")					\
+	e( 25, "interrupt level 1")					\
+	e( 26, "interrupt level 2 hbl")					\
+	e( 27, "interrupt level 3")					\
+	e( 28, "interrupt level 4 vbl")					\
+	e( 29, "interrupt level 5")					\
+	e( 30, "interrupt level 6 mfp")					\
+	e( 31, "interrupt level 7")					\
+	e( 32, "trap 0 -")						\
+	e( 33, "trap 1 gemdos")						\
+	e( 34, "trap 2 xgemdos")					\
+	e( 35, "trap 3 -")						\
+	e( 36, "trap 4 -")						\
+	e( 37, "trap 5 -")						\
+	e( 38, "trap 6 -")						\
+	e( 39, "trap 7 -")						\
+	e( 40, "trap 8 -")						\
+	e( 41, "trap 9 -")						\
+	e( 42, "trap 10 -")						\
+	e( 43, "trap 11 -")						\
+	e( 44, "trap 12 -")						\
+	e( 45, "trap 13 bios")						\
+	e( 46, "trap 14 xbios")						\
+	e( 47, "trap 15 -")						\
+	e( 48, "reserved")						\
+	e( 49, "reserved")						\
+	e( 50, "reserved")						\
+	e( 51, "reserved")						\
+	e( 52, "reserved")						\
+	e( 53, "reserved")						\
+	e( 54, "reserved")						\
+	e( 55, "reserved")						\
+	e( 56, "reserved")						\
+	e( 57, "reserved")						\
+	e( 58, "reserved")						\
+	e( 59, "reserved")						\
+	e( 60, "reserved")						\
+	e( 61, "reserved")						\
+	e( 62, "reserved")						\
+	e( 63, "reserved")						\
+	e( 64, "centronics busy")					\
+	e( 65, "rs-232 carrier detect")					\
+	e( 66, "rs-232 clear to send")					\
+	e( 67, "blitter done")						\
+	e( 68, "mfp timer d")						\
+	e( 69, "mfp timer c")						\
+	e( 70, "acia keyboard processor")				\
+	e( 71, "polled fdc/hdc")					\
+	e( 72, "mfp timer b")						\
+	e( 73, "rs-232 transmit error")					\
+	e( 74, "rs-232 transmit buffer empty")				\
+	e( 75, "rs-232 receive error")					\
+	e( 76, "rs-232 receive buffer full")				\
+	e( 77, "mfp timer a")						\
+	e( 78, "rs-232 ring indicator")					\
+	e( 79, "monochrome monitor detect")				\
+	e( 80, "reserved")						\
+	e( 81, "reserved")						\
+	e( 82, "reserved")						\
+	e( 83, "reserved")						\
+	e( 84, "reserved")						\
+	e( 85, "reserved")						\
+	e( 86, "reserved")						\
+	e( 87, "reserved")						\
+	e( 88, "reserved")						\
+	e( 89, "reserved")						\
+	e( 90, "reserved")						\
+	e( 91, "reserved")						\
+	e( 92, "reserved")						\
+	e( 93, "reserved")						\
+	e( 94, "reserved")						\
+	e( 95, "reserved")						\
+	e( 96, "reserved")						\
+	e( 97, "reserved")						\
+	e( 98, "reserved")						\
+	e( 99, "reserved")						\
+	e(100, "reserved")						\
+	e(101, "reserved")						\
+	e(102, "reserved")						\
+	e(103, "reserved")						\
+	e(104, "reserved")						\
+	e(105, "reserved")						\
+	e(106, "reserved")						\
+	e(107, "reserved")						\
+	e(108, "reserved")						\
+	e(109, "reserved")						\
+	e(110, "reserved")						\
+	e(111, "reserved")						\
+	e(112, "reserved")						\
+	e(113, "reserved")						\
+	e(114, "reserved")						\
+	e(115, "reserved")						\
+	e(116, "reserved")						\
+	e(117, "reserved")						\
+	e(118, "reserved")						\
+	e(119, "reserved")						\
+	e(120, "reserved")						\
+	e(121, "reserved")						\
+	e(122, "reserved")						\
+	e(123, "reserved")						\
+	e(124, "reserved")						\
+	e(125, "reserved")						\
+	e(126, "reserved")						\
+	e(127, "reserved")						\
 
 const char *exception_vector_description(uint32_t address);
 
