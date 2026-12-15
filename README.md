@@ -162,7 +162,7 @@ Trace options:
 
     --trace-output=<file>  write trace events to file (default stdout)
     --trace=<device>,...   trace device operations of SNDH file and exit:
-                           all cpu irq mfp psg ram reg rom snd trp wch zro
+                           all cpu hlt irq mfp psg ram reg rom snd trp wch zro
 
 Notes:
 

@@ -59,6 +59,10 @@ struct machine {
 
 	struct trace_mode *trace;
 	struct {
+		uint64_t cycle;
+		uint32_t address;
+	} exc_trace;
+	struct {
 		int n;
 
 		struct irq_trace_entry {

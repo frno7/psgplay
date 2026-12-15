@@ -12,16 +12,17 @@
 #define TRACE_DEVICE(dev)						\
 	dev(all, ALL,  0)						\
 	dev(cpu, CPU,  1)						\
-	dev(irq, IRQ,  2)						\
-	dev(mfp, MFP,  3)						\
-	dev(psg, PSG,  4)						\
-	dev(ram, RAM,  5)						\
-	dev(reg, REG,  6)						\
-	dev(rom, ROM,  7)						\
-	dev(snd, SND,  8)						\
-	dev(trp, TRP,  9)						\
-	dev(wch, WCH, 10)						\
-	dev(zro, ZRO, 11)
+	dev(hlt, HLT,  2)						\
+	dev(irq, IRQ,  3)						\
+	dev(mfp, MFP,  4)						\
+	dev(psg, PSG,  5)						\
+	dev(ram, RAM,  6)						\
+	dev(reg, REG,  7)						\
+	dev(rom, ROM,  8)						\
+	dev(snd, SND,  9)						\
+	dev(trp, TRP, 10)						\
+	dev(wch, WCH, 11)						\
+	dev(zro, ZRO, 12)
 
 enum trace_device {
 	TRACE_DEVICE_NONE = 0,

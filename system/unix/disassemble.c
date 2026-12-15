@@ -22,6 +22,7 @@
 #include "psgplay/psgplay.h"
 #include "psgplay/sndh.h"
 
+#include "atari/exception-vector.h"
 #include "atari/irq-trace.h"
 #include "atari/machine.h"
 #include "atari/mmu.h"
@@ -890,6 +891,28 @@ XBIOS_CALL(XBIOS_CALL_NAME)
 		c, pc, insn.imm4.d, type, call, name);
 }
 
+static void hlt_trace(struct machine *machine,
+	uint32_t pc, union m68kda_insn insn)
+{
+	if (insn.word != 0x4E72)		/* stop */
+		return;
+
+	const uint16_t sr = probe_read_memory_16(machine, pc + 2);
+
+	if (sr != 0x2700)
+		return;
+
+	const uint64_t c = machine_cycle(machine);
+
+	if (c < machine->exc_trace.cycle + 16) {  /* Allow 16 cycle margin */
+		const uint32_t address = machine->exc_trace.address & ~0x3;
+
+		fprintf(machine->trace->file, "hlt %8" PRIu64 " %7x: %x: %s\n",
+			c, pc, address, exception_vector_description(address));
+	} else
+		fprintf(machine->trace->file, "hlt %8" PRIu64 " %7x:\n", c, pc);
+}
+
 static void cpu_instruction_trace(uint32_t pc, void *arg)
 {
 	struct insn_arg *insn_arg = arg;
@@ -945,6 +968,9 @@ static void cpu_instruction_trace(uint32_t pc, void *arg)
 
 	if (TRACE_ENABLE(&insn_arg->options->trace, TRP))
 		trp_trace(insn_arg->machine, pc, insn);
+
+	if (TRACE_ENABLE(&insn_arg->options->trace, HLT))
+		hlt_trace(insn_arg->machine, pc, insn);
 
 	check_stack_bounds(trace, insn_arg->machine, insn_arg->options);
 }

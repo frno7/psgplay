@@ -27,6 +27,12 @@ static void mmu_trace(struct machine *machine,
 	if (!machine->trace || machine->trace->m == TRACE_DEVICE_NONE)
 		return;
 
+	if (strcmp(dev->name, "ram") == 0 && TRACE_ENABLE(machine->trace, HLT) &&
+			dev->bus.address + dev_address < 0x400) {
+		machine->exc_trace.cycle = machine_cycle(machine);
+		machine->exc_trace.address = dev->bus.address + dev_address;
+	}
+
 	if (strcmp(dev->name, "psg") == 0 && TRACE_ENABLE(machine->trace, PSG))
 		goto trace;
 	if (strcmp(dev->name, "snd") == 0 && TRACE_ENABLE(machine->trace, SND))
