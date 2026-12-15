@@ -886,13 +886,13 @@ static void cpu_instruction_trace(uint32_t pc, void *arg)
 	if (TRACE_ENABLE(&insn_arg->options->trace, WCH))
 		wch_trace(insn_arg->machine, pc, insn);
 
+	if (TRACE_ENABLE(&insn_arg->options->trace, REG))
+		trace_reg(insn_arg->machine);
+
 	if (TRACE_ENABLE(&insn_arg->options->trace, CPU))
 		fprintf(insn_arg->machine->trace->file, "%s\n", trace->sb.s);
 
 	check_stack_bounds(trace, insn_arg->machine, insn_arg->options);
-
-	if (TRACE_ENABLE(&insn_arg->options->trace, REG))
-		trace_reg(insn_arg->machine);
 }
 
 void sndh_trace(struct options *options, struct file file)
