@@ -36,6 +36,9 @@ struct trace_mode {
 	uint32_t m;
 	FILE *file;
 	const char *output;
+	struct {
+		uint32_t stack_bounds : 1;
+	} once;
 };
 
 #endif /* ATARI_TRACE_H */

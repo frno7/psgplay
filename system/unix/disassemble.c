@@ -817,13 +817,19 @@ TRACE_REGS(TRACE_REG)
 static void check_stack_bounds(struct trace *trace,
 	struct machine *machine, struct options *options)
 {
+	if (machine->trace->once.stack_bounds)
+		return;
+
 	const uint32_t usp = m68k_get_reg(&machine->cpu.m68k, NULL, M68K_REG_USP);
 	const uint32_t isp = m68k_get_reg(&machine->cpu.m68k, NULL, M68K_REG_ISP);
 
 	if ((0 < usp && usp < 2048) ||
-	    (0 < isp && isp < 2048) || isp < usp)
+	    (0 < isp && isp < 2048) || isp < usp) {
 		fprintf(stderr, "%s: stack bounds error usp %" PRIu32 " isp %" PRIu32 "\n",
 			options->input, usp, isp);
+
+		machine->trace->once.stack_bounds = 1;
+	}
 }
 
 static void wch_trace(struct machine *machine,
