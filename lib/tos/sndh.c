@@ -13,6 +13,7 @@
 #include <asm/snd/dma.h>
 #include <tos/cookie.h>
 #include <tos/system-variable.h>
+#include <tos/gemdos.h>
 #include <tos/xbios.h>
 
 #include "internal/compare.h"
@@ -60,31 +61,35 @@ static struct {
 	uint32_t alloc;
 } heap;
 
-#define STACK_ARG16(sp, offset) (*(uint16_t*)&sp[offset])
-#define STACK_ARG32(sp, offset) (*(uint32_t*)&sp[offset])
+#define STACK_ARG16(sp, offset) (*(int16_t*)&sp[offset])
+#define STACK_ARG32(sp, offset) (*(int32_t*)&sp[offset])
+#define STACK_ARGPT(sp, offset) ((void *)STACK_ARG32(sp, offset))
 
-static uint32_t gemdos_malloc(const uint32_t amount)
+void *gemdos_malloc(int32_t amount)
 {
 	heap.alloc = heap.brk;
-	heap.brk += ALIGN(amount, 4);
+	heap.brk += ALIGN((uint32_t)amount, 4);
 
-	return heap.alloc;
+	return (void *)heap.alloc;
 }
 
-static uint32_t gemdos_free(const uint32_t address)
+int32_t gemdos_mfree(void *ptr)
 {
 	/* As a simplification, only the latest malloc can be freed. */
-	if (heap.alloc == address)
+	if (heap.alloc == (uint32_t)ptr)
 		heap.brk = heap.alloc;
 
 	return 0;
 }
 
-uint32_t gemdos_trap(uint8_t *sp)
+int32_t gemdos_trap(uint8_t *sp)
 {
 	switch (STACK_ARG16(sp, 0)) {
-	case 72: return gemdos_malloc(STACK_ARG32(sp, 2));
-	case 73: return gemdos_free(STACK_ARG32(sp, 2));
+	case GEMDOS_malloc:
+		return (int32_t)gemdos_malloc(STACK_ARG32(sp, 2));
+
+	case GEMDOS_mfree:
+		return gemdos_mfree(STACK_ARGPT(sp, 2));
 	}
 
 	return 0;
@@ -113,12 +118,12 @@ void xbios_xbtimer(int16_t timer, int16_t ctrl, int16_t data, void *vptr)
 	}
 }
 
-uint32_t xbios_trap(uint8_t *sp)
+int32_t xbios_trap(uint8_t *sp)
 {
 	switch (STACK_ARG16(sp, 0)) {
-	case 31:
+	case XBIOS_xbtimer:
 		xbios_xbtimer(STACK_ARG16(sp, 2), STACK_ARG16(sp, 4),
-			STACK_ARG16(sp, 6), (void *)STACK_ARG32(sp, 8));
+			STACK_ARG16(sp, 6), STACK_ARGPT(sp, 8));
 		return 0;
 	}
 
