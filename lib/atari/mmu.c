@@ -73,6 +73,21 @@ uint16_t dma_read_memory_16(struct machine *machine, uint32_t bus_address)
 	return value;
 }
 
+void dma_write_memory_16(struct machine *machine,
+	uint32_t bus_address, uint16_t value)
+{
+	const struct device *dev = DMA_DEVICES(bus_address);
+
+	if (!dev)
+		return;
+
+	const uint32_t dev_address = bus_address - dev->bus.address;
+
+	dev->wr_u16(machine, dev, dev_address, value);
+
+	mmu_trace_wr_u16(machine, dev_address, value, dev);
+}
+
 uint8_t probe_read_memory_8(struct machine *machine, uint32_t bus_address)
 {
 	const struct device *dev = DMA_DEVICES(bus_address);

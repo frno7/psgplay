@@ -12,6 +12,9 @@ uint8_t dma_read_memory_8(struct machine *machine, uint32_t bus_address);
 
 uint16_t dma_read_memory_16(struct machine *machine, uint32_t bus_address);
 
+void dma_write_memory_16(struct machine *machine,
+	uint32_t bus_address, uint16_t value);
+
 uint8_t probe_read_memory_8(struct machine *machine, uint32_t bus_address);
 
 uint16_t probe_read_memory_16(struct machine *machine, uint32_t bus_address);
