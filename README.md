@@ -44,9 +44,11 @@ SNDH music files can be played with PSG play in several ways:
 
 # How to download
 
-- [Gentoo Linux](https://en.wikipedia.org/wiki/Gentoo_Linux) has a
+- [Gentoo Linux](https://en.wikipedia.org/wiki/Gentoo_Linux) has an official
+  [`media-sound/psgplay`](https://packages.gentoo.org/packages/media-libs/psgplay)
+  package. There is also an unofficial
   [`media-sound/psgplay`](https://github.com/frno7/gentoo.overlay/tree/main/media-sound/psgplay)
-  package.
+  package with the latest developments.
 - [Arch Linux](https://en.wikipedia.org/wiki/Arch_Linux) has a
   [`psgplay-git`](https://aur.archlinux.org/packages/psgplay-git) package.
 
