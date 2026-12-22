@@ -44,7 +44,7 @@ static void psg_emit(struct machine *machine,
 	struct cf2149_ac buffer[256];
 
 	for (;;) {
-		const size_t n = cf2149->port.rd_ac(cf2149,
+		const size_t n = cf2149_rd_ac(cf2149,
 			cycle, &buffer[0], ARRAY_SIZE(buffer));
 
 		if (!n)
@@ -75,9 +75,9 @@ static uint8_t psg_rd_u8(struct machine *machine, const struct device *device,
 	switch (dev_address) {
 	case 0:
 	case 1:
-		cf2149->port.bdc(cf2149, cycle,
+		cf2149_bdc(cf2149, cycle,
 			(struct cf2149_bdc) { .u8 = CF2149_BDC_DTB });
-		return cf2149->port.rd_da(cf2149, cycle);
+		return cf2149_rd_da(cf2149, cycle);
 	case 2:
 	case 3: return 0xff;
 	default:
@@ -106,15 +106,15 @@ static void psg_wr_u8(struct machine *machine, const struct device *device,
 	switch (dev_address % 4) {
 	case 0:
 	case 1:
-		cf2149->port.bdc(cf2149, cycle,
+		cf2149_bdc(cf2149, cycle,
 			(struct cf2149_bdc) { .u8 = CF2149_BDC_BAR });
-		cf2149->port.wr_da(cf2149, cycle, data);
+		cf2149_wr_da(cf2149, cycle, data);
 		break;
 	case 2:
 	case 3:
-		cf2149->port.bdc(cf2149, cycle,
+		cf2149_bdc(cf2149, cycle,
 			(struct cf2149_bdc) { .u8 = CF2149_BDC_DWS });
-		cf2149->port.wr_da(cf2149, cycle, data);
+		cf2149_wr_da(cf2149, cycle, data);
 		break;
 #if 0  /* FIXME: Dependency on pr_bug */
 	default:
@@ -168,7 +168,7 @@ static void psg_reset(struct machine *machine, const struct device *device)
 
 	*cf2149 = cf2149_init();
 
-	cf2149->port.select_l(cf2149, cycle, CF2149_SELECT_MODE_CLKDIV8);
+	cf2149_select_l(cf2149, cycle, CF2149_SELECT_MODE_CLKDIV8);
 
 	psg_event(machine, device, device_cycle(machine, device));
 }
