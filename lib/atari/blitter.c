@@ -159,12 +159,8 @@ CF9092_REGS16(CF9092_REG16_NAME)
 static void blitter_reset(struct machine *machine, const struct device *device)
 {
 	struct cf9092_module *cf9092 = &machine->blitter.cf9092;
-	const struct device_cycle blitter_cycle = device_cycle(machine, device);
 
-	struct cf9092_clk module_cycle =
-		cf9092_clk_from_device(blitter_cycle);
-
-	*cf9092 = cf9092_init(module_cycle);
+	*cf9092 = cf9092_init();
 }
 
 const struct device blitter_device = {
