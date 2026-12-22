@@ -71,7 +71,7 @@ static void sound_event(struct machine *machine, const struct device *device,
 	struct cf300588_sound_sample buffer8[1024];
 
 	const struct cf300588_sound_dma_region dma_region =
-		cf300588->port.dma(cf300588);
+		cf300588_dma(cf300588);
 	const struct ram_map_ro ram_map =
 		ram_map_ro(machine, dma_region.size, dma_region.addr);
 	const struct cf300588_sound_dma_map dma_map = {
@@ -85,8 +85,7 @@ static void sound_event(struct machine *machine, const struct device *device,
 	};
 	size_t n;
 
-	while ((n = cf300588->port.sample(cf300588,
-			module_cycle, samples8, dma_map)))
+	while ((n = cf300588_sample(cf300588, module_cycle, samples8, dma_map)))
 		if (machine->sound.output.sample) {
 			struct sound_sample buffer16[ARRAY_SIZE(buffer8)];
 
@@ -101,7 +100,7 @@ static void sound_event(struct machine *machine, const struct device *device,
 		}
 
 	request_event(machine, device, sound_cycle,
-		cf300588->port.event(cf300588, module_cycle));
+		cf300588_event(cf300588, module_cycle));
 }
 
 static uint8_t sound_rd_u8(struct machine *machine, const struct device *device,
@@ -118,7 +117,7 @@ static uint8_t sound_rd_u8(struct machine *machine, const struct device *device,
 
 	sound_event(machine, device, sound_cycle);
 
-	return cf300588->port.rd_da(cf300588, module_cycle, reg);
+	return cf300588_rd_da(cf300588, module_cycle, reg);
 }
 
 static uint16_t sound_rd_u16(struct machine *machine, const struct device *device,
@@ -146,7 +145,7 @@ static void sound_wr_u8(struct machine *machine, const struct device *device,
 	sound_event(machine, device, sound_cycle);
 
 	request_event(machine, device, sound_cycle,
-		cf300588->port.wr_da(cf300588, module_cycle, reg, val));
+		cf300588_wr_da(cf300588, module_cycle, reg, val));
 }
 
 static void sound_wr_u16(struct machine *machine, const struct device *device,
@@ -207,7 +206,7 @@ void sound_check(struct machine *machine, uint32_t bus_address)
 {
 	struct cf300588_sound_module *cf300588 = &machine->sound.cf300588;
 
-	if (!cf300588->port.wr_ar(cf300588, bus_address, 4 /* FIXME */))
+	if (!cf300588_wr_ar(cf300588, bus_address, 4 /* FIXME */))
 		return;
 
 	extern const struct device sound_device;
