@@ -41,7 +41,7 @@ uint32_t mfp_irq_vector(struct machine *machine)
 {
 	struct cf68901_module *cf68901 = &machine->mfp.cf68901;
 
-	const uint32_t irq = cf68901->port.vector(cf68901);
+	const uint32_t irq = cf68901_vector(cf68901);
 
 	const struct device_cycle mfp_cycle = device_cycle(machine, &mfp_device);
 	const struct cf68901_clk clk = cf68901_clk_cycle(mfp_cycle.c);
@@ -67,7 +67,7 @@ static void mfp_event(struct machine *machine, const struct device *device,
 	struct cf68901_module *cf68901 = &machine->mfp.cf68901;
 	const struct cf68901_clk clk = cf68901_clk_cycle(mfp_cycle.c);
 
-	request_event(machine, device, cf68901->port.event(cf68901, clk));
+	request_event(machine, device, cf68901_event(cf68901, clk));
 }
 
 static uint8_t mfp_rd_u8(struct machine *machine, const struct device *device,
@@ -81,7 +81,7 @@ static uint8_t mfp_rd_u8(struct machine *machine, const struct device *device,
 	if ((dev_address & 1) == 0)
 		return 0;
 
-	return cf68901->port.rd_da(cf68901, clk, reg);
+	return cf68901_rd_da(cf68901, clk, reg);
 }
 
 static uint16_t mfp_rd_u16(struct machine *machine, const struct device *device,
@@ -101,7 +101,7 @@ static void mfp_wr_u8(struct machine *machine, const struct device *device,
 	if ((dev_address & 1) == 0)
 		return;
 
-	request_event(machine, device, cf68901->port.wr_da(cf68901, clk, reg, data));
+	request_event(machine, device, cf68901_wr_da(cf68901, clk, reg, data));
 }
 
 static void mfp_wr_u16(struct machine *machine, const struct device *device,
@@ -137,7 +137,7 @@ static void mfp_reset(struct machine *machine, const struct device *device)
 
 	*cf68901 = cf68901_init(MFP_FREQUENCY, MFP_TIMER_FREQUENCY);
 
-	cf68901->port.wr_gpip(cf68901, clk,
+	cf68901_wr_gpip(cf68901, clk,
 		GPIP_MONITOR_DETECT, mono_monitor_detect());
 }
 
@@ -171,8 +171,8 @@ void dma_sound_active(struct machine *machine, bool level)
 	const struct device_cycle mfp_cycle = device_cycle(machine, &mfp_device);
 	const struct cf68901_clk clk = cf68901_clk_cycle(mfp_cycle.c);
 
-	request_event(machine, &mfp_device, cf68901->port.tai(cf68901, clk, level));
-	request_event(machine, &mfp_device, cf68901->port.wr_gpip(cf68901, clk,
+	request_event(machine, &mfp_device, cf68901_tai(cf68901, clk, level));
+	request_event(machine, &mfp_device, cf68901_wr_gpip(cf68901, clk,
 		GPIP_MONITOR_DETECT, level ^ mono_monitor_detect()));
 
 	machine->mfp.dma_sound_active_prev_level = level;
