@@ -45,14 +45,27 @@
 	f('x', SFX,     "SFX")						\
 	f('y', YM2149,  "YM2149")
 
+/**
+ * enum sndh_timer_type - SNDH timer type
+ * @SNDH_TIMER_A: MFP timer A
+ * @SNDH_TIMER_B: MFP timer B
+ * @SNDH_TIMER_C: MFP timer C
+ * @SNDH_TIMER_D: MFP timer D
+ * @SNDH_TIMER_V: vertical blank (VBL)
+ */
 enum sndh_timer_type {
-	SNDH_TIMER_A = 'A',	/* MFP timer A */
-	SNDH_TIMER_B = 'B',	/* MFP timer B */
-	SNDH_TIMER_C = 'C',	/* MFP timer C */
-	SNDH_TIMER_D = 'D',	/* MFP timer D */
-	SNDH_TIMER_V = 'V',	/* Vertical blank (VBL) */
+	SNDH_TIMER_A = 'A',
+	SNDH_TIMER_B = 'B',
+	SNDH_TIMER_C = 'C',
+	SNDH_TIMER_D = 'D',
+	SNDH_TIMER_V = 'V',
 };
 
+/**
+ * struct sndh_timer - SNDH timer type and frequency
+ * @type: type of SNDH timer
+ * @frequency: timer frequency in Hz
+ */
 struct sndh_timer {
 	enum sndh_timer_type type;
 	int frequency;
@@ -189,6 +202,12 @@ size_t sndh_exit_address(const void *data, const size_t size);
 size_t sndh_play_address(const void *data, const size_t size);
 
 #if !defined(__cplusplus) /* Advanced SNDH tag API is not yet ready for C++. */
+
+/**
+ * DOC: Advanced SNDH tag iteration
+ *
+ * The following optional functions can be used to iterate over SNDH tags.
+ */
 
 /**
  * sndh_tag_name - SNDH tag name

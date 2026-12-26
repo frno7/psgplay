@@ -1,0 +1,93 @@
+.Dd 2026-12-23
+.Dt LIBPSGPLAY 3 "PSG play library manual"
+.Os
+.Sh Name
+.Nm libpsgplay-version ,
+.Nm PSGPLAY_VERSION_MAJOR ,
+.Nm PSGPLAY_VERSION_MINOR ,
+.Nm PSGPLAY_VERSION_PATCH ,
+.Nm PSGPLAY_VERSION_FORMAT ,
+.Nm PSGPLAY_VERSION_NUMBER ,
+.Nm PSGPLAY_VERSION ,
+.Nm psgplay_version
+.Nd music player library for Atari ST YM2149 SNDH files
+.Sh Description
+.Cm "#include"
+.In psgplay/version.h
+.Pp
+.Bl -tag -width indent
+.It Cm #define PSGPLAY_VERSION_MAJOR
+.Pp.Pp
+PSG play major version integer.
+.Pp
+.It Cm #define PSGPLAY_VERSION_MINOR
+.Pp.Pp
+PSG play minor version integer.
+.Pp
+.It Cm #define PSGPLAY_VERSION_PATCH
+.Pp.Pp
+PSG play patch version integer.
+.Pp
+.It Xo Cm #define
+.Fo PSGPLAY_VERSION_FORMAT
+.Fa "major"
+.Fa "minor"
+.Fa "patch"
+.Fc
+.Xc
+.Pp
+Format a PSG play semantic version as a single integer.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar major
+major version integer
+.It Ar minor
+minor version integer
+.It Ar patch
+patch version integer
+.El
+.Pp
+Semantic versions formatted as single integers can be used for comparisons,
+such as testing whether a semantic version is less than, equal to,
+or greater than, another semantic version.
+.Bl -tag -width 10n
+.It Sy Return
+PSG play semantic version formatted as a single integer.
+.El
+.Bl -tag -width 10n
+.It Sy Example
+Version comparison using conditional C preprocessor directives:
+.Bd -literal
+#if PSGPLAY_VERSION_NUMBER >= PSGPLAY_VERSION_FORMAT(1,2,3)
+    ... version is at least 1.2.3 ...
+#endf
+.Ed
+.El
+.It Cm #define PSGPLAY_VERSION_NUMBER
+.Pp.Pp
+The PSG play semantic version formatted as a single integer.
+.Pp
+.It Cm #define PSGPLAY_VERSION
+.Pp.Pp
+PSG play version string.
+.Pp
+.It Xo
+.Ft static inline const char *
+.Fo psgplay_version
+.Fa "void"
+.Fc Xc
+.Pp
+PSG play version string.
+.Bl -tag -width 10n
+.It Sy Return
+PSG play version string.
+.El
+.El
+.Sh See also
+.Xr psgplay 1
+.Xr libpsgplay 3
+.Xr libpsgplay-digital 3
+.Xr libpsgplay-sndh 3
+.Xr libpsgplay-stereo 3
+.Pp
+.Lk https://semver.org/ "Semantic versioning"

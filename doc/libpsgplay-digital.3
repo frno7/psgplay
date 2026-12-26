@@ -1,0 +1,248 @@
+.Dd 2026-12-23
+.Dt LIBPSGPLAY 3 "PSG play library manual"
+.Os
+.Sh Name
+.Nm libpsgplay-digital ,
+.Nm psgplay_read_digital ,
+.Nm psgplay_stop_digital_at_sample
+.Nd music player library for Atari ST YM2149 SNDH files
+.Sh Description
+.Cm "#include"
+.In psgplay/digital.h
+.Pp
+.Bl -tag -width indent
+.Bl -tag -width 10n
+.It Sy Note
+These digital functions supply an unaltered 250.332 kHz digital form
+for custom analogue filters and mixers.
+.El
+.It Xo
+.Ft union psgplay_digital_level
+.Xc
+.Bd -literal
+{
+	struct { uint8_t u4 : 4, uint8_t : 4, };
+	struct { uint8_t u5 : 5, uint8_t : 3, };
+	struct { uint8_t u6 : 6, uint8_t : 2, };
+	struct { uint8_t u7 : 7, uint8_t : 1, };
+	uint8_t u8;
+}
+.Ed
+.Pp
+Digital PSG level.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar u4
+4-bit channel level (AY-3-8910)
+.It Ar u5
+5-bit channel level (YM2149)
+.It Ar u6
+6-bit channel level
+.It Ar u7
+7-bit channel level
+.It Ar u8
+8-bit channel level
+.El
+.Pp
+.It Xo
+.Ft struct psgplay_digital_psg
+.Xc
+.Bd -literal
+{
+	union psgplay_digital_level lva;
+	union psgplay_digital_level lvb;
+	union psgplay_digital_level lvc;
+}
+.Ed
+.Pp
+Digital PSG sample.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar lva
+level of channel A
+.It Ar lvb
+level of channel B
+.It Ar lvc
+level of channel c
+.El
+.Pp
+.It Xo
+.Ft struct psgplay_digital_sound
+.Xc
+.Bd -literal
+{
+	int16_t left;
+	int16_t right;
+}
+.Ed
+.Pp
+Digital sound sample.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar left
+-32768..32767 level of left channel
+.It Ar right
+-32768..32767 level of right channel
+.El
+.Pp
+.It Xo
+.Ft struct psgplay_digital_mixer_volume
+.Xc
+.Bd -literal
+{
+	int8_t main;
+	int8_t left;
+	int8_t right;
+}
+.Ed
+.Pp
+Digital mixer volume.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar main
+main volume -80..0 dB
+.It Ar left
+left volume -40..0 dB
+.It Ar right
+right volume -40..0 dB
+.El
+.Pp
+.It Xo
+.Ft struct psgplay_digital_mixer_tone
+.Xc
+.Bd -literal
+{
+	int8_t bass;
+	int8_t treble;
+}
+.Ed
+.Pp
+Digital mixer tone.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar bass
+bass -12..12 dB
+.It Ar treble
+treble -12..12 dB
+.El
+.Pp
+.It Xo
+.Ft struct psgplay_digital_mixer
+.Xc
+.Bd -literal
+{
+	struct psgplay_digital_mixer_volume volume;
+	struct psgplay_digital_mixer_tone tone;
+	bool mix;
+}
+.Ed
+.Pp
+Digital mixer.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar volume
+main, left and right volumes
+.It Ar tone
+bass and treble
+.It Ar mix
+on
+.Dv true
+mix both PSG and sampled sound, on
+.Dv false
+only sampled sound
+.El
+.Pp
+.It Xo
+.Ft struct psgplay_digital
+.Xc
+.Bd -literal
+{
+	struct psgplay_digital_psg psg;
+	struct psgplay_digital_sound sound;
+	struct psgplay_digital_mixer mixer;
+}
+.Ed
+.Pp
+PSG play digital sample.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar psg
+YM2149 Programmable Sound Generator (PSG)
+.It Ar sound
+Atari STE sound with 16-bit representation
+.It Ar mixer
+Atari STE volume and tone mixer
+.El
+.Pp
+.It Xo
+.Ft ssize_t
+.Fo psgplay_read_digital
+.Fa "struct psgplay *pp"
+.Fa "struct psgplay_digital *buffer"
+.Fa "size_t count"
+.Fc Xc
+.Pp
+Read 250.332 kHz PSG play digital samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar buffer
+buffer to read into, can be
+.Dv NULL
+to ignore
+.It Ar count
+number of digital samples to read
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+Number of read samples, at most
+.Ar count .
+Zero indicates PSG play
+has been stopped. Negative indicates failure.
+.El
+.It Xo
+.Ft void
+.Fo psgplay_stop_digital_at_sample
+.Fa "struct psgplay *pp"
+.Fa "size_t index"
+.Fc Xc
+.Pp
+Stop PSG play after a given sample index.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object to stop
+.It Ar index
+digital sample index, from the start of the SNDH tune, to stop at
+.El
+.Pp
+Calling
+.Fn psgplay_stop_digital_at_sample
+is optional, but it will allow
+PSG play to fade out stereo samples, which prevents a sharp and often
+audible cut-off noise.
+.Pp
+The cut-off noise is due to the YM2149 PSG unipolar signal being
+transformed into a bipolar signal for stereo sample mixing. PSG play
+automatically fade in stereo samples for the first 10 ms.
+.Bl -tag -width 10n
+.It Sy Note
+.Fn psgplay_read_digital
+will permanently return zero to indicate that
+it has finished and there are no more samples to be read.
+.El
+.Bl -tag -width 10n
+.It Sy See also
+.Fn psgplay_stop ,
+.Fn psgplay_unstop ,
+.Fn psgplay_stop_at_time
+.El
+.El
+.Sh See also
+.Xr psgplay 1
+.Xr libpsgplay 3
+.Xr libpsgplay-sndh 3
+.Xr libpsgplay-stereo 3
+.Xr libpsgplay-version 3

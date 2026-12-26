@@ -1,0 +1,575 @@
+.Dd 2026-12-23
+.Dt LIBPSGPLAY 3 "PSG play library manual"
+.Os
+.Sh Name
+.Nm libpsgplay-sndh ,
+.Nm sndh_identify ,
+.Nm sndh_tag_subtune_count ,
+.Nm sndh_tag_default_subtune ,
+.Nm sndh_tag_subtune_time ,
+.Nm sndh_tag_timer ,
+.Nm sndh_tag_title ,
+.Nm sndh_tag_composer ,
+.Nm sndh_tag_year ,
+.Nm sndh_tag_subtune_name ,
+.Nm sndh_init_address ,
+.Nm sndh_exit_address ,
+.Nm sndh_play_address ,
+.Nm sndh_tag_name ,
+.Nm sndh_tag_text ,
+.Nm sndh_tag_value ,
+.Nm sndh_tag_integer ,
+.Nm sndh_for_each_tag ,
+.Nm sndh_for_each_tag_with_diagnostic ,
+.Nm sndh_for_each_tag_with_header_size ,
+.Nm sndh_for_each_tag_with_header_size_and_diagnostic
+.Nd music player library for Atari ST YM2149 SNDH files
+.Sh Description
+.Cm "#include"
+.In psgplay/sndh.h
+.Pp
+.Bl -tag -width indent
+.It Xo
+.Ft enum sndh_timer_type
+.Xc
+.Bd -literal
+{
+	SNDH_TIMER_A = 'A',
+	SNDH_TIMER_B = 'B',
+	SNDH_TIMER_C = 'C',
+	SNDH_TIMER_D = 'D',
+	SNDH_TIMER_V = 'V',
+}
+.Ed
+.Pp
+SNDH timer type.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar SNDH_TIMER_A
+MFP timer A
+.It Ar SNDH_TIMER_B
+MFP timer B
+.It Ar SNDH_TIMER_C
+MFP timer C
+.It Ar SNDH_TIMER_D
+MFP timer D
+.It Ar SNDH_TIMER_V
+vertical blank (VBL)
+.El
+.Pp
+.It Xo
+.Ft struct sndh_timer
+.Xc
+.Bd -literal
+{
+	enum sndh_timer_type type;
+	int frequency;
+}
+.Ed
+.Pp
+SNDH timer type and frequency.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar type
+type of SNDH timer
+.It Ar frequency
+timer frequency in Hz
+.El
+.Pp
+.It Xo
+.Ft bool
+.Fo sndh_identify
+.Fa "const void *data"
+.Fa "size_t size"
+.Fc Xc
+.Pp
+Is data SNDH?
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+data
+.It Ar size
+size of data in octets, or greater
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+if data seems to be SNDH, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft bool
+.Fo sndh_tag_subtune_count
+.Fa "int *subtune_count"
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+Get SNDH subtune count.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar subtune_count
+SNDH subtune count result, if determined
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+on success, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft bool
+.Fo sndh_tag_default_subtune
+.Fa "int *default_subtune"
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+Get SNDH default subtune.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar default_subtune
+default SNDH subtune result, if determined
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+on success, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft bool
+.Fo sndh_tag_subtune_time
+.Fa "float *duration"
+.Fa "int subtune"
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+Get SNDH subtune duration time.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar duration
+result of SNDH subtune duration in seconds, if determined
+.It Ar subtune
+subtune number, from 1
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+on success, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft bool
+.Fo sndh_tag_timer
+.Fa "struct sndh_timer *timer"
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+Get SNDH timer.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar timer
+SNDH timer result, if determined
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+on success, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft bool
+.Fo sndh_tag_title
+.Fa "char *title"
+.Fa "size_t length"
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+Get SNDH title.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar title
+SNDH title result, UTF-8 encoded, if determined
+.It Ar length
+maximum length of title buffer including
+.Dv NUL
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+on success, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft bool
+.Fo sndh_tag_composer
+.Fa "char *composer"
+.Fa "size_t length"
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+Get SNDH composer.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar composer
+SNDH composer result, UTF-8 encoded, if determined
+.It Ar length
+maximum length of composer buffer including
+.Dv NUL
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+on success, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft bool
+.Fo sndh_tag_year
+.Fa "char *year"
+.Fa "size_t length"
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+Get SNDH year.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar year
+SNDH year result, typically an integer string, if determined
+.It Ar length
+maximum length of year buffer including
+.Dv NUL
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+on success, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft bool
+.Fo sndh_tag_subtune_name
+.Fa "char *name"
+.Fa "size_t length"
+.Fa "int subtune"
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+Get SNDH subtune name.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar name
+SNDH subtune name result, UTF-8 encoded, if determined
+.It Ar length
+maximum length of name buffer including
+.Dv NUL
+.It Ar subtune
+subtune number, from 1
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+.Dv true
+on success, otherwise
+.Dv false .
+.El
+.It Xo
+.Ft size_t
+.Fo sndh_init_address
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+SNDH init address relative start of data.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+Address offset relative start of data, otherwise zero.
+.El
+.It Xo
+.Ft size_t
+.Fo sndh_exit_address
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+SNDH exit address relative start of data.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+Address offset relative start of data, otherwise zero.
+.El
+.It Xo
+.Ft size_t
+.Fo sndh_play_address
+.Fa "const void *data"
+.Fa "const size_t size"
+.Fc Xc
+.Pp
+SNDH play address relative start of data.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+Address offset relative start of data, otherwise zero.
+.El
+.El
+.Sh "Advanced SNDH tag iteration"
+.Bl -tag -width indent
+The following optional functions can be used to iterate over SNDH tags.
+.It Cm #define sndh_tag_name
+.Pp.Pp
+SNDH tag name.
+.Pp
+Use with
+.Fn sndh_for_each_tag ,
+.Fn sndh_for_each_tag_with_diagnostic ,
+.Fn sndh_for_each_tag_with_header_size
+or
+.Fn sndh_for_each_tag_with_header_size_and_diagnostic .
+.It Cm #define sndh_tag_text
+.Pp.Pp
+SNDH tag UTF-8 text representation.
+.Pp
+Use with
+.Fn sndh_for_each_tag ,
+.Fn sndh_for_each_tag_with_diagnostic ,
+.Fn sndh_for_each_tag_with_header_size
+or
+.Fn sndh_for_each_tag_with_header_size_and_diagnostic .
+.It Cm #define sndh_tag_value
+.Pp.Pp
+SNDH tag raw string representation.
+.Pp
+Use with
+.Fn sndh_for_each_tag ,
+.Fn sndh_for_each_tag_with_diagnostic ,
+.Fn sndh_for_each_tag_with_header_size
+or
+.Fn sndh_for_each_tag_with_header_size_and_diagnostic .
+.It Cm #define sndh_tag_integer
+.Pp.Pp
+SNDH tag integer representation.
+.Pp
+Use with
+.Fn sndh_for_each_tag ,
+.Fn sndh_for_each_tag_with_diagnostic ,
+.Fn sndh_for_each_tag_with_header_size
+or
+.Fn sndh_for_each_tag_with_header_size_and_diagnostic .
+.It Xo Cm #define
+.Fo sndh_for_each_tag
+.Fa "data"
+.Fa "size"
+.Fc
+.Xc
+.Pp
+Iterate over SNDH tags.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Note
+Some tags such as "TIME" and "!#SN" may have multiple values
+and may be given more than once.
+.El
+.Bl -tag -width 10n
+.It Sy Example
+Print all SNDH tags:
+.Bd -literal
+sndh_for_each_tag (sndh_data, sndh_size)
+        printf("%s %s\\n", sndh_tag_name, sndh_tag_text);
+.Ed
+.El
+.It Xo Cm #define
+.Fo sndh_for_each_tag_with_diagnostic
+.Fa "data"
+.Fa "size"
+.Fa "diag"
+.Fc
+.Xc
+.Pp
+Iterate over SNDH tags with diagnostic.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.It Ar diag
+pointer to &struct sndh_diagnostic with callbacks, or
+.Dv NULL
+to ignore
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Note
+Some tags such as "TIME" and "!#SN" may have multiple values
+and may be given more than once.
+.El
+.It Xo Cm #define
+.Fo sndh_for_each_tag_with_header_size
+.Fa "data"
+.Fa "size"
+.Fa "header_size"
+.Fc
+.Xc
+.Pp
+Iterate over SNDH tags and compute SNDH header size.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.It Ar header_size
+pointer to &size_t to store SNDH header size, or
+.Dv NULL
+to ignore
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Note
+Some tags such as "TIME" and "!#SN" may have multiple values
+and may be given more than once.
+.El
+.It Xo Cm #define
+.Fo sndh_for_each_tag_with_header_size_and_diagnostic
+.Fa "data"
+.Fa "size"
+.Fa "header_size"
+.Fa "diag"
+.Fc
+.Xc
+.Pp
+Iterate over SNDH tags and compute size with diagnostic.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+SNDH data
+.It Ar size
+size of SNDH data in octets
+.It Ar header_size
+pointer to &size_t to store SNDH header size, or
+.Dv NULL
+to ignore
+.It Ar diag
+pointer to &struct sndh_diagnostic with callbacks, or
+.Dv NULL
+to ignore
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Note
+Some tags such as "TIME" and "!#SN" may have multiple values
+and may be given more than once.
+.El
+.It Xo
+.Ft struct sndh_diagnostic
+.Xc
+.Bd -literal
+{
+	void (*warn)(void *arg, const char *fmt, ...)
+		__attribute__((format(printf, 2, 3)));
+	void (*error)(void *arg, const char *fmt, ...)
+		__attribute__((format(printf, 2, 3)));
+	void *arg;
+}
+.Ed
+.Pp
+SNDH tag diagnostic message callbacks.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar warn
+diagnostic warning message
+.It Ar error
+diagnostic error message
+.It Ar arg
+optional callback argument, can be
+.Dv NULL
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy See also
+.Fn sndh_for_each_tag_with_diagnostic ,
+.Fn sndh_for_each_tag_with_header_size_and_diagnostic
+.El
+.El
+.Sh See also
+.Xr psgplay 1
+.Xr libpsgplay 3
+.Xr libpsgplay-digital 3
+.Xr libpsgplay-stereo 3
+.Xr libpsgplay-version 3

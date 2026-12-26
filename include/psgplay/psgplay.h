@@ -10,10 +10,10 @@
 #include <stdint.h>
 
 /**
- * DOC: Example
+ * DOC:
  *
- * Write 44.1 kHz 16-bit stereo samples from track 1 on standard output:
- *
+ * Example: Write 44.1 kHz 16-bit stereo samples from track 1 on
+ * standard output:
  *  struct psgplay *pp = psgplay_init(sndh_data, sndh_size, 1, 44100);
  *  if (!pp)
  *          goto error;
@@ -63,6 +63,12 @@ struct psgplay *psgplay_init(const void *data, size_t size,
  * Note: If @pp is %NULL, no operation is performed.
  */
 void psgplay_free(struct psgplay *pp);
+
+/**
+ * DOC: Advanced stop and unstop
+ *
+ * The following optional functions can be used to stop and unstop playing.
+ */
 
 /**
  * psgplay_stop - stop a PSG play object previously initialised

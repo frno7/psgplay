@@ -1,0 +1,216 @@
+.Dd 2026-12-23
+.Dt LIBPSGPLAY 3 "PSG play library manual"
+.Os
+.Sh Name
+.Nm libpsgplay ,
+.Nm psgplay_init ,
+.Nm psgplay_free ,
+.Nm psgplay_stop ,
+.Nm psgplay_unstop ,
+.Nm psgplay_stop_at_time
+.Nd music player library for Atari ST YM2149 SNDH files
+.Sh Description
+.Cm "#include"
+.In psgplay/psgplay.h
+.Pp
+.Bl -tag -width indent
+.Bl -tag -width 10n
+.It Sy Example
+Write 44.1 kHz 16-bit stereo samples from track 1 on
+standard output:
+.Bd -literal
+struct psgplay *pp = psgplay_init(sndh_data, sndh_size, 1, 44100);
+if (!pp)
+        goto error;
+
+for (;;) {
+        struct psgplay_stereo buffer[4096];
+
+        const ssize_t r = psgplay_read_stereo(pp,
+                buffer, ARRAY_SIZE(buffer));
+
+        if (r <= 0)
+                break;
+
+        const ssize_t s = sizeof(struct psgplay_stereo[r]);
+        const ssize_t w = write(STDOUT_FILENO, buffer, s);
+
+        if (w != s)
+                break;
+}
+
+psgplay_free(pp);
+.Ed
+.El
+.It Xo
+.Ft struct psgplay *
+.Fo psgplay_init
+.Fa "const void *data"
+.Fa "size_t size"
+.Fa "int track"
+.Fa "int frequency"
+.Fc Xc
+.Pp
+Initialise PSG play.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar data
+SNDH data, must not be in compressed form
+.It Ar size
+SNDH size in octets
+.It Ar track
+subtune to play, from 1
+.It Ar frequency
+stereo sample frequency in Hz, or zero for digital reading
+.El
+.Pp
+Use
+.Fn sndh_tag_subtune_count
+to determine the number of subtunes, and
+.Fn sndh_tag_default_subtune
+for the default subtune.
+.Pp
+Use
+.Fn psgplay_read_stereo
+if
+.Ar frequency
+is nonzero, otherwise use
+.Fn psgplay_read_digital .
+.Bl -tag -width 10n
+.It Sy Return
+PSG play object, which must be freed with
+.Fn psgplay_free ,
+or
+.Dv NULL
+on failure.
+.El
+.It Xo
+.Ft void
+.Fo psgplay_free
+.Fa "struct psgplay *pp"
+.Fc Xc
+.Pp
+Free a PSG play object previously initialised.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object to free
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Note
+If
+.Ar pp
+is
+.Dv NULL ,
+no operation is performed.
+.El
+.El
+.Sh "Advanced stop and unstop"
+.Bl -tag -width indent
+The following optional functions can be used to stop and unstop playing.
+.It Xo
+.Ft void
+.Fo psgplay_stop
+.Fa "struct psgplay *pp"
+.Fc Xc
+.Pp
+Stop a PSG play object previously initialised.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object to stop
+.El
+.Pp
+Calling
+.Fn psgplay_stop
+is optional, but it will allow PSG play to fade out
+stereo samples, which prevents a sharp and often audible cut-off noise.
+.Pp
+The cut-off noise is due to the YM2149 PSG unipolar signal being
+transformed into a bipolar signal for stereo sample mixing. PSG play
+automatically fade in stereo samples for the first 10 ms.
+.Pp
+.Fn psgplay_stop
+is mostly intended for interactive use, when the stop
+condition is not known in advance.
+.Bl -tag -width 10n
+.It Sy Note
+.Fn psgplay_read_stereo
+will continue to read samples for about 10 ms,
+after which it will permanently return zero to indicate that it has finished
+fading out and there are no more samples to be read.
+.El
+.Bl -tag -width 10n
+.It Sy See also
+.Fn psgplay_stop_at_time ,
+.Fn psgplay_stop_digital_at_sample ,
+.Fn psgplay_unstop
+.El
+.It Xo
+.Ft void
+.Fo psgplay_unstop
+.Fa "struct psgplay *pp"
+.Fc Xc
+.Pp
+Cancel any previous stop to PSG play.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object to unstop
+.El
+.Pp
+.Fn psgplay_unstop
+cancels any previous calls to
+.Fn psgplay_stop ,
+.Fn psgplay_stop_at_time
+or
+.Fn psgplay_stop_digital_at_sample .
+.Pp
+.Fn psgplay_unstop
+is mostly intended for interactive use, where one might
+change one's mind on stopping.
+.It Xo
+.Ft void
+.Fo psgplay_stop_at_time
+.Fa "struct psgplay *pp"
+.Fa "float time"
+.Fc Xc
+.Pp
+Stop PSG play at a given time.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object to stop
+.It Ar time
+time to stop at, in seconds, from the start of the SNDH tune
+.El
+.Pp
+Calling
+.Fn psgplay_stop_at_time
+is optional, but it will allow PSG play
+to prefade out stereo samples, which prevents a sharp and often audible
+cut-off noise.
+.Pp
+The cut-off noise is due to the YM2149 PSG unipolar signal being
+transformed into a bipolar signal for stereo sample mixing. PSG play
+automatically fade in stereo samples for the first 10 ms.
+.Bl -tag -width 10n
+.It Sy Note
+.Fn psgplay_read_stereo
+will permanently return zero to indicate that
+it has finished fading out and there are no more samples to be read.
+.El
+.Bl -tag -width 10n
+.It Sy See also
+.Fn psgplay_stop ,
+.Fn psgplay_unstop ,
+.Fn psgplay_stop_digital_at_sample
+.El
+.El
+.Sh See also
+.Xr psgplay 1
+.Xr libpsgplay-digital 3
+.Xr libpsgplay-sndh 3
+.Xr libpsgplay-stereo 3
+.Xr libpsgplay-version 3

@@ -160,6 +160,13 @@ void psgplay_digital_to_stereo_callback(struct psgplay *pp,
 	const psgplay_digital_to_stereo_cb cb, void *arg);
 
 /**
+ * DOC: Advanced downsampling
+ *
+ * The following optional function can be used to replace built-in stereo
+ * downsampling part.
+ */
+
+/**
  * typedef psgplay_stereo_downsample_cb - callback type to downsample stereo samples
  * @resample: downsampled stereo samples
  * @stereo: 250.332 kHz stereo samples

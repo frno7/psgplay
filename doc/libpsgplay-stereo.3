@@ -1,0 +1,352 @@
+.Dd 2026-12-23
+.Dt LIBPSGPLAY 3 "PSG play library manual"
+.Os
+.Sh Name
+.Nm libpsgplay-stereo ,
+.Nm psgplay_read_stereo ,
+.Nm psgplay_digital_to_stereo_empiric ,
+.Nm psgplay_digital_to_stereo_linear ,
+.Nm psgplay_digital_to_stereo_balance ,
+.Nm psgplay_digital_to_stereo_volume ,
+.Nm psgplay_digital_to_stereo_callback ,
+.Nm psgplay_stereo_downsample_callback
+.Nd music player library for Atari ST YM2149 SNDH files
+.Sh Description
+.Cm "#include"
+.In psgplay/stereo.h
+.Pp
+.Bl -tag -width indent
+.It Xo
+.Ft struct psgplay_stereo
+.Xc
+.Bd -literal
+{
+	int16_t left;
+	int16_t right;
+}
+.Ed
+.Pp
+PSG play stereo sample.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar left
+16-bit left sample
+.It Ar right
+16-bit right sample
+.El
+.Pp
+.It Xo
+.Ft ssize_t
+.Fo psgplay_read_stereo
+.Fa "struct psgplay *pp"
+.Fa "struct psgplay_stereo *buffer"
+.Fa "size_t count"
+.Fc Xc
+.Pp
+Read PSG play stereo samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar buffer
+buffer to read into, can be
+.Dv NULL
+to ignore
+.It Ar count
+number of stereo (left and right) sample pairs to read
+.El
+.Pp
+.Bl -tag -width 10n
+.It Sy Return
+Number of read samples, at most
+.Ar count .
+Zero indicates PSG play
+has been stopped. Negative indicates failure.
+.El
+.El
+.Sh "Advanced stereo processing"
+.Bl -tag -width indent
+The following optional functions can be used to replace built-in stereo
+processing parts.
+.It Xo
+typedef void (*psgplay_digital_to_stereo_cb)(struct psgplay *pp,struct psgplay_stereo *stereo, const struct psgplay_digital *digital,size_t count, void *arg)
+.Xc
+.Pp
+Callback type to transform digital samples into stereo samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar stereo
+stereo samples
+.It Ar digital
+digital samples
+.It Ar count
+number of stereo samples to transform into digital samples
+.It Ar arg
+argument supplied to
+.Fn psgplay_digital_to_stereo_callback
+.El
+.Pp
+Use to replace digital to stereo samples processing within PSG play.
+.Bl -tag -width 10n
+.It Sy See also
+.Fn psgplay_digital_to_stereo_callback
+.El
+.It Xo
+.Ft void
+.Fo psgplay_digital_to_stereo_empiric
+.Fa "struct psgplay *pp"
+.Fa "struct psgplay_stereo *stereo"
+.Fa "const struct psgplay_digital *digital"
+.Fa "size_t count"
+.Fa "void *arg"
+.Fc Xc
+.Pp
+Empiric stereo mix of digital samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar stereo
+stereo samples
+.It Ar digital
+digital samples
+.It Ar count
+number of stereo samples to transform into digital samples
+.It Ar arg
+ignored, can be
+.Dv NULL
+.El
+.Pp
+YM2149 PSG channel mix, as measured on Atari ST hardware.
+.Pp
+Use
+.Fn psgplay_digital_to_stereo_empiric
+as argument to
+.Fn psgplay_digital_to_stereo_callback .
+.It Xo
+.Ft void
+.Fo psgplay_digital_to_stereo_linear
+.Fa "struct psgplay *pp"
+.Fa "struct psgplay_stereo *stereo"
+.Fa "const struct psgplay_digital *digital"
+.Fa "size_t count"
+.Fa "void *arg"
+.Fc Xc
+.Pp
+Linear stereo mix of digital samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar stereo
+stereo samples
+.It Ar digital
+digital samples
+.It Ar count
+number of stereo samples to transform into digital samples
+.It Ar arg
+ignored, can be
+.Dv NULL
+.El
+.Pp
+Use
+.Fn psgplay_digital_to_stereo_linear
+as argument to
+.Fn psgplay_digital_to_stereo_callback .
+.It Xo
+.Ft struct psgplay_psg_stereo_balance
+.Xc
+.Bd -literal
+{
+	float a;
+	float b;
+	float c;
+}
+.Ed
+.Pp
+PSG play stereo channel balance.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar a
+channel A balance, range -1 (left) .. 0 (mono) .. +1 (right)
+.It Ar b
+channel B balance, range -1 (left) .. 0 (mono) .. +1 (right)
+.It Ar c
+channel C balance, range -1 (left) .. 0 (mono) .. +1 (right)
+.El
+.Pp
+.It Xo
+.Ft void
+.Fo psgplay_digital_to_stereo_balance
+.Fa "struct psgplay *pp"
+.Fa "struct psgplay_stereo *stereo"
+.Fa "const struct psgplay_digital *digital"
+.Fa "size_t count"
+.Fa "void *arg"
+.Fc Xc
+.Pp
+Balance stereo mix of digital samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar stereo
+stereo samples
+.It Ar digital
+digital samples
+.It Ar count
+number of stereo samples to transform into digital samples
+.It Ar arg
+pointer to struct psgplay_psg_stereo_balance
+.El
+.Pp
+Use
+.Fn psgplay_digital_to_stereo_balance
+as argument to
+.Fn psgplay_digital_to_stereo_callback .
+.It Xo
+.Ft struct psgplay_psg_stereo_volume
+.Xc
+.Bd -literal
+{
+	float a;
+	float b;
+	float c;
+}
+.Ed
+.Pp
+PSG play stereo channel volume.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar a
+channel A volume, range 0 (off) .. +1 (max)
+.It Ar b
+channel B volume, range 0 (off) .. +1 (max)
+.It Ar c
+channel C volume, range 0 (off) .. +1 (max)
+.El
+.Pp
+.It Xo
+.Ft void
+.Fo psgplay_digital_to_stereo_volume
+.Fa "struct psgplay *pp"
+.Fa "struct psgplay_stereo *stereo"
+.Fa "const struct psgplay_digital *digital"
+.Fa "size_t count"
+.Fa "void *arg"
+.Fc Xc
+.Pp
+Volume stereo mix of digital samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar stereo
+stereo samples
+.It Ar digital
+digital samples
+.It Ar count
+number of stereo samples to transform into digital samples
+.It Ar arg
+pointer to struct psgplay_psg_stereo_volume
+.El
+.Pp
+Use
+.Fn psgplay_digital_to_stereo_volume
+as argument to
+.Fn psgplay_digital_to_stereo_callback .
+.It Xo
+.Ft void
+.Fo psgplay_digital_to_stereo_callback
+.Fa "struct psgplay *pp"
+.Fa "const psgplay_digital_to_stereo_cb cb"
+.Fa "void *arg"
+.Fc Xc
+.Pp
+Install callback to transform digital samples into stereo samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar cb
+callback
+.It Ar arg
+optional argument supplied to
+.Ar cb ,
+can be
+.Dv NULL
+.El
+.Pp
+Use to replace digital to stereo samples processing within PSG play.
+.Bl -tag -width 10n
+.It Sy See also
+.Fn psgplay_digital_to_stereo_empiric ,
+.Fn psgplay_digital_to_stereo_linear ,
+.Fn psgplay_digital_to_stereo_balance ,
+.Fn psgplay_digital_to_stereo_volume
+.El
+.El
+.Sh "Advanced downsampling"
+.Bl -tag -width indent
+The following optional function can be used to replace built-in stereo
+downsampling part.
+.It Xo
+typedef size_t (*psgplay_stereo_downsample_cb)(struct psgplay_stereo *resample, const struct psgplay_stereo *stereo,size_t count, void *arg)
+.Xc
+.Pp
+Callback type to downsample stereo samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar resample
+downsampled stereo samples
+.It Ar stereo
+250.332 kHz stereo samples
+.It Ar count
+number of stereo samples to downsample
+.It Ar arg
+argument supplied to
+.Fn psgplay_stereo_downsample_callback
+.El
+.Pp
+Use to replace stereo downsample processing within PSG play.
+.Bl -tag -width 10n
+.It Sy Return
+Number of resamples, must be equal or less than
+.Ar count .
+.El
+.Bl -tag -width 10n
+.It Sy See also
+.Fn psgplay_stereo_downsample_callback
+.El
+.It Xo
+.Ft void
+.Fo psgplay_stereo_downsample_callback
+.Fa "struct psgplay *pp"
+.Fa "const psgplay_stereo_downsample_cb cb"
+.Fa "void *arg"
+.Fc Xc
+.Pp
+Install callback to downsample stereo samples.
+.Pp
+.Bl -tag -width 10n -compact -offset 3u
+.It Ar pp
+PSG play object
+.It Ar cb
+callback
+.It Ar arg
+optional argument supplied to
+.Ar cb ,
+can be
+.Dv NULL
+.El
+.Pp
+Use to replace stereo downsample processing within PSG play.
+.El
+.Sh See also
+.Xr psgplay 1
+.Xr libpsgplay 3
+.Xr libpsgplay-digital 3
+.Xr libpsgplay-sndh 3
+.Xr libpsgplay-version 3

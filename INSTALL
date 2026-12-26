@@ -7,6 +7,7 @@ Makefile targets:
   lib-shared      - compile shared PSG play library
   PSGPLAY.TOS     - compile PSG play for the Atari ST (requires TARGET_COMPILE)
   web             - compile for Javascript and Webassembly
+  man             - compile manual
   example         - compile examples using the PSG play library
   gtags           - make tags for the GNU Global source code tagging system
   version         - display PSG play version

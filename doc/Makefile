@@ -29,6 +29,10 @@ PSGPLAY_MAN_LIB_WEB_path =						\
 	$(addsuffix /index.html,					\
 	$(addprefix $(PSGPLAY_MAN_web_dir)libpsgplay-,$(1))))
 
+PSGPLAY_MAN_LIB_install =							\
+	$(subst psgplay-psgplay,psgplay,				\
+	$(addprefix install-man-libpsgplay-,$(1)))
+
 PSGPLAY_MAN_LIB_PAGES :=						\
 	$(foreach t,$(PSGPLAY_MAN_LIB_NAMES),$(call PSGPLAY_MAN_LIB_path,$(t)))
 
@@ -53,6 +57,11 @@ $(call PSGPLAY_MAN_LIB_WEB_path,$(1)): $(call PSGPLAY_MAN_LIB_path,$(1))
 	@mkdir -p $$(dir $$@)
 	$$(QUIET_GEN)$$(MANDOC) $$(MANDOC_WEB_HTML_FLAGS) $$< |		\
 		script/man-lib html-filter >$$@
+
+.PHONY: $(call PSGPLAY_MAN_LIB_install,$(1))
+$(call PSGPLAY_MAN_LIB_install,$(1)):
+	$$(INSTALL) -d -m 755 $$(DESTDIR)$$(man3dir)
+	$$(INSTALL) -m 644 $(call PSGPLAY_MAN_LIB_path,$(1)) $$(DESTDIR)$$(man3dir)
 endef
 
 .PHONY: man-lib
@@ -66,8 +75,7 @@ man-lib-web: $(PSGPLAY_MAN_LIB_WEB_PAGES)
 
 $(foreach t,$(PSGPLAY_MAN_LIB_NAMES),$(eval $(call PSGPLAY_MAN_LIB_target,$(t))))
 
-OTHER_CLEAN += $(PSGPLAY_MAN_LIB_PAGES)					\
-	       $(addsuffix .html,$(PSGPLAY_MAN_LIB_PAGES))		\
+OTHER_CLEAN += $(addsuffix .html,$(PSGPLAY_MAN_LIB_PAGES))		\
 	       $(addsuffix .name,$(PSGPLAY_MAN_LIB_PAGES))		\
 	       $(addsuffix .description,$(PSGPLAY_MAN_LIB_PAGES))
 
@@ -82,7 +90,9 @@ $(PSGPLAY_MAN_WEB_PAGE): $(PSGPLAY_MAN)
 	$(QUIET_GEN)$(MANDOC) $(MANDOC_WEB_HTML_FLAGS) $< |		\
 		script/man-lib html-filter >$@
 
-OTHER_CLEAN += $(PSGPLAY_MAN).html
+OTHER_CLEAN += $(PSGPLAY_MAN).html					\
+	       $(PSGPLAY_MAN_WEB_PAGE)					\
+	       $(PSGPLAY_MAN_LIB_WEB_PAGES)
 
 .PHONY: man-psgplay-html
 man-psgplay-html: $(PSGPLAY_MAN).html
@@ -96,10 +106,18 @@ man-html: man-lib-html man-psgplay-html
 .PHONY: man-web
 man-web: man-lib-web man-psgplay-web
 
+.PHONY: man
+man: man-lib
+
 .PHONY: install-man-psgplay
-install-man: $(PSGPLAY_MAN)
+install-man-psgplay: $(PSGPLAY_MAN)
 	$(INSTALL) -d -m 755 $(DESTDIR)$(man1dir)
 	$(INSTALL) -m 644 $< $(DESTDIR)$(man1dir)
 
+.PHONY: install-man-lib
+install-man-lib:							\
+	$(subst psgplay-psgplay,psgplay,				\
+	$(addprefix install-man-libpsgplay-,$(PSGPLAY_MAN_LIB_NAMES)))
+
 .PHONY: install-man
-install-man: install-man-psgplay
+install-man: install-man-psgplay install-man-lib

@@ -101,6 +101,7 @@ and so on. Set `DESTDIR` for
 # How to use
 
 Review the [`psgplay` manual](https://frno7.github.io/psgplay/manual/psgplay/).
+Locally `man doc/psgplay.1`.
 
 Brief summary of options:
 
@@ -226,18 +227,23 @@ PSG play is compiled into the static library
 (API) is documented in the
 
 - [`libpsgplay` manual](https://frno7.github.io/psgplay/manual/libpsgplay/)
+  (locally `man doc/libpsgplay.3`)
   (source [`include/psgplay/psgplay.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/psgplay.h)),
 - [`libpsgplay-stereo` manual](https://frno7.github.io/psgplay/manual/libpsgplay-stereo/)
+  (locally `man doc/libpsgplay-stereo.3`)
   (source [`include/psgplay/stereo.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/stereo.h)),
 - [`libpsgplay-sndh` manual](https://frno7.github.io/psgplay/manual/libpsgplay-sndh/)
+  (locally `man doc/libpsgplay-sndh.3`)
   (source [`include/psgplay/sndh.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/sndh.h)),
 - [`libpsgplay-version` manual](https://frno7.github.io/psgplay/manual/libpsgplay-version/)
+  (locally `man doc/libpsgplay-version.3`)
   (source [`include/psgplay/version.h`](https://github.com/frno7/psgplay/blob/main/script/version)).
 
 The library also supplies an unaltered 250.332 kHz digital form for custom
 analogue filters and mixers. This digital interface is documented in the
 
 - [`libpsgplay-digital` manual](https://frno7.github.io/psgplay/manual/libpsgplay-digital/)
+  (locally `man doc/libpsgplay-digital.3`)
   (source [`include/psgplay/digital.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/digital.h)).
 
 There are two simple examples on how to use the PSG play library:

@@ -302,8 +302,8 @@ manual()
 
 			if ($0 ~ /DOC:.*[^ \t]/) {
 				desc = $0
-				sub(/^.*DOC:\s*/, ".It Sy \"", desc)
-				sub(/$/, "\"\n", desc)
+				sub(/^.*DOC:\s*/, ".El\n.Sh \"", desc)
+				sub(/$/, "\"\n.Bl -tag -width indent\n", desc)
 			}
 
 			next

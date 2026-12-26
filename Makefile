@@ -8,6 +8,7 @@ exec_prefix = $(prefix)
 bindir = $(exec_prefix)/bin
 mandir = $(datarootdir)/man
 man1dir = $(mandir)/man1
+man3dir = $(mandir)/man3
 includedir = $(prefix)/include
 libdir = $(exec_prefix)/lib
 pkgconfigdir = $(libdir)/pkgconfig

@@ -12,9 +12,9 @@
 #include <sys/types.h>
 
 /**
- * DOC: Note
+ * DOC:
  *
- * These digital functions supplies an unaltered 250.332 kHz digital form
+ * Note: These digital functions supply an unaltered 250.332 kHz digital form
  * for custom analogue filters and mixers.
  */
 
