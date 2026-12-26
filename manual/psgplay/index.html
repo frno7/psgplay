@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../../manual.css" type="text/css" media="all"/>
+  <title>PSGPLAY(1) (psg play manual)</title>
+</head>
+<body>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="Name"><a class="permalink" href="#Name">Name</a></h1>
+<p class="Pp"><code class="Nm">psgplay</code> &#x2014; <span class="Nd">music
+    player for Atari ST YM2149 SNDH files</span></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Synopsis"><a class="permalink" href="#Synopsis">Synopsis</a></h1>
+<p class="Pp"><code class="Nm">psgplay</code> [option ...]
+    &#x27E8;<var class="Ar">SNDH file</var>&#x27E9;</p>
+<p class="Pp"><code class="Nm">psgplay</code> <code class="Fl">-h</code></p>
+<p class="Pp"><code class="Nm">psgplay</code> <code class="Fl">--help</code></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Description"><a class="permalink" href="#Description">Description</a></h1>
+<p class="Pp"><code class="Nm">psgplay</code> is a music player and emulator for
+    the Atari ST programmable sound generator (PSG) YM2149 and the SNDH file
+    format.</p>
+<section class="Ss">
+<h2 class="Ss" id="General_options"><a class="permalink" href="#General_options">General
+  options</a></h2>
+<dl class="Bl-tag">
+  <dt id="h"><a class="permalink" href="#h"><code class="Fl">-h</code></a>,
+    <code class="Fl">--help</code></dt>
+  <dd>Print synopsis and exit.</dd>
+  <dt id="version"><a class="permalink" href="#version"><code class="Fl">--version</code></a></dt>
+  <dd>Print version and exit.</dd>
+  <dt id="v"><a class="permalink" href="#v"><code class="Fl">-v</code></a>,
+    <code class="Fl">--verbose</code></dt>
+  <dd>Increase verbosity. May be repeated.</dd>
+  <dt id="quiet"><a class="permalink" href="#quiet"><code class="Fl">--quiet</code></a></dt>
+  <dd>Decrease verbosity. May be repeated.</dd>
+  <dt id="i"><a class="permalink" href="#i"><code class="Fl">-i</code></a>,
+    <code class="Fl">--info</code></dt>
+  <dd>Print SNDH file information and exit.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Play_options"><a class="permalink" href="#Play_options">Play
+  options</a></h2>
+<dl class="Bl-tag">
+  <dt id="o"><a class="permalink" href="#o"><code class="Fl">-o</code></a>,
+    <code class="Fl">--output</code>=&#x27E8;<var class="Ar">file</var>&#x27E9;</dt>
+  <dd>Write audio output to the file in WAVE format, or, if ALSA is available,
+      to an ALSA handle if prefixed with
+      &#x2018;<code class="Li">alsa:</code>&#x2019; (default is
+      &#x2018;<code class="Li">alsa:default</code>&#x2019;). See the
+      <a class="Sx" href="#Notes">Notes</a> subsection on post-processing
+    audio.</dd>
+  <dt id="start"><a class="permalink" href="#start"><code class="Fl">--start</code></a>=&#x27E8;[<var class="Ar">mm</var>:]<var class="Ar">ss</var>[.<var class="Ar">ss</var>]&#x27E9;</dt>
+  <dd>Start playing at the given time, given in seconds, or minutes and seconds
+      separated with a colon, and optionally subseconds.</dd>
+  <dt id="stop"><a class="permalink" href="#stop"><code class="Fl">--stop</code></a>=&#x27E8;[<var class="Ar">mm</var>:]<var class="Ar">ss</var>[.<var class="Ar">ss</var>]
+    | <code class="Cm">auto</code> | <code class="Cm">never</code>&#x27E9;</dt>
+  <dd>Stop playing at the given time, given in seconds, or minutes and seconds
+      separated with a colon, and optionally subseconds, or automatically
+      (default) if the tune has a known duration, or
+      <code class="Cm">never</code>.</dd>
+  <dt id="length"><a class="permalink" href="#length"><code class="Fl">--length</code></a>=&#x27E8;[<var class="Ar">mm</var>:]<var class="Ar">ss</var>[.<var class="Ar">ss</var>]&#x27E9;</dt>
+  <dd>Play for the given duration, given in seconds, or minutes and seconds
+      separated with a colon, and optionally subseconds.</dd>
+  <dt id="mode"><a class="permalink" href="#mode"><code class="Fl">--mode</code></a>=&#x27E8;<code class="Cm">command</code>
+    | <code class="Cm">text</code>&#x27E9;</dt>
+  <dd>Default is interactive <code class="Cm">text</code> mode for ALSA and
+      PortAudio.</dd>
+  <dt id="t"><a class="permalink" href="#t"><code class="Fl">-t</code></a>,
+    <code class="Fl">--track</code>=&#x27E8;<var class="Ar">number</var>&#x27E9;</dt>
+  <dd>Play tune <var class="Ar">number</var>.</dd>
+  <dt id="f"><a class="permalink" href="#f"><code class="Fl">-f</code></a>,
+    <code class="Fl">--frequency</code>=&#x27E8;<var class="Ar">frequency</var>&#x27E9;</dt>
+  <dd>Play with audio <var class="Ar">frequency</var> in Hz (default
+    44100).</dd>
+  <dt id="psg-mix"><a class="permalink" href="#psg-mix"><code class="Fl">--psg-mix</code></a>=&#x27E8;<code class="Cm">empiric</code>
+    | <code class="Cm">linear</code>&#x27E9;</dt>
+  <dd>Default is <code class="Cm">empiric</code>, mixing the three PSG channels
+      as measured on Atari ST hardware, with a lofi, crunchy, zesty quality;
+      <code class="Cm">linear</code> sums the channels to produce a cleaner,
+      somewhat insipid sound. See the <a class="Sx" href="#Notes">Notes</a>
+      subsection on combining filters.</dd>
+  <dt id="psg-balance"><a class="permalink" href="#psg-balance"><code class="Fl">--psg-balance</code></a>=&#x27E8;<var class="Ar">A</var>:<var class="Ar">B</var>:<var class="Ar">C</var>&#x27E9;</dt>
+  <dd>Set balance between &#x2018;<code class="Li">-1</code>&#x2019; (left) and
+      &#x2018;<code class="Li">+1</code>&#x2019; (right) for PSG channels
+      <var class="Ar">A</var>, <var class="Ar">B</var> and
+      <var class="Ar">C</var>. For example
+      &#x2018;<code class="Li">-0.4:0:+0.4</code>&#x2019; for stereo effect.
+      Default is &#x2018;<code class="Li">0:0:0</code>&#x2019; for mono. A
+      linear mix of PSG channels is forced. See the
+      <a class="Sx" href="#Notes">Notes</a> subsection on combining
+    filters.</dd>
+  <dt id="psg-volume"><a class="permalink" href="#psg-volume"><code class="Fl">--psg-volume</code></a>=&#x27E8;<var class="Ar">A</var>:<var class="Ar">B</var>:<var class="Ar">C</var>&#x27E9;</dt>
+  <dd>Set volume between &#x2018;<code class="Li">0</code>&#x2019; (off) and
+      &#x2018;<code class="Li">+1</code>&#x2019; (max) for PSG channels
+      <var class="Ar">A</var>, <var class="Ar">B</var> and
+      <var class="Ar">C</var>. For example
+      &#x2018;<code class="Li">0:0:1</code>&#x2019; to play channel C only.
+      Default is &#x2018;<code class="Li">1:1:1</code>&#x2019;. See the
+      <a class="Sx" href="#Notes">Notes</a> subsection on combining
+    filters.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Disassembly_options"><a class="permalink" href="#Disassembly_options">Disassembly
+  options</a></h2>
+<p class="Pp">See the <a class="Sx" href="#Disassembly">Disassembly</a>
+    subsection for examples.</p>
+<dl class="Bl-tag">
+  <dt id="disassemble"><a class="permalink" href="#disassemble"><code class="Fl">--disassemble</code></a></dt>
+  <dd>Disassemble SNDH file and exit. The disassembly is guided by instruction
+      reachability from the &#x2018;<code class="Li">init</code>&#x2019;,
+      &#x2018;<code class="Li">play</code>&#x2019;, and
+      &#x2018;<code class="Li">exit</code>&#x2019; entry points, to separate
+      executable instructions from data.
+    <p class="Pp">To deal with interrupt code and self-modifying code, use both
+        the <code class="Fl">--disassemble</code> and the
+        <code class="Fl">--trace</code>=<code class="Cm">cpu</code> options. The
+        disassembly will then print what the processor actually executed in
+        memory, which may have been modified by the program itself, rather than
+        the contents of the SNDH file. The tracing length can be set with the
+        <code class="Fl">--length</code> option.</p>
+  </dd>
+  <dt id="disassemble-header"><a class="permalink" href="#disassemble-header"><code class="Fl">--disassemble-header</code></a></dt>
+  <dd>Disassemble SNDH file header and exit. This option is the safest choice
+      when updating SNDH metadata, because most of the code is retained with
+      &#x2018;<code class="Li">dc.b</code>&#x2019; data bytes for exact
+      reassembly.</dd>
+  <dt id="disassemble-address"><a class="permalink" href="#disassemble-address"><code class="Fl">--disassemble-address</code></a></dt>
+  <dd>Display address column in disassembly.</dd>
+  <dt id="remake-header"><a class="permalink" href="#remake-header"><code class="Fl">--remake-header</code></a></dt>
+  <dd>Remake the SNDH file header in disassembly. The can be used to repair
+      broken SNDH metadata such as missing tags, excessive whitespace, etc. It
+      can also be used to update or add new metadata, by editing the produced
+      assembly source code in an editor.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="Trace_options"><a class="permalink" href="#Trace_options">Trace
+  options</a></h2>
+<p class="Pp">The SNDH file is loaded in memory at address 40000 (in
+    hexadecimal).</p>
+<dl class="Bl-tag">
+  <dt id="trace-output"><a class="permalink" href="#trace-output"><code class="Fl">--trace-output</code></a>=&#x27E8;<var class="Ar">file</var>&#x27E9;</dt>
+  <dd>Write trace events to <var class="Ar">file</var> (default standard
+      output).</dd>
+  <dt id="trace"><a class="permalink" href="#trace"><code class="Fl">--trace</code></a>=&#x27E8;<var class="Ar">device</var>,...&#x27E9;</dt>
+  <dd>Trace comma separated list of devices. The trace length can be given with
+      the <code class="Fl">--length</code> option. Default is 60 seconds.
+      Devices:
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt id="all"><a class="permalink" href="#all"><code class="Cm">all</code></a></dt>
+      <dd>Trace all devices.</dd>
+      <dt id="blt"><a class="permalink" href="#blt"><code class="Cm">blt</code></a></dt>
+      <dd>Trace blitter register reads and writes.</dd>
+      <dt id="cpu"><a class="permalink" href="#cpu"><code class="Cm">cpu</code></a></dt>
+      <dd>Trace processor instructions.</dd>
+      <dt id="hlt"><a class="permalink" href="#hlt"><code class="Cm">hlt</code></a></dt>
+      <dd>Trace exceptions causing the processor to halt.</dd>
+      <dt id="irq"><a class="permalink" href="#irq"><code class="Cm">irq</code></a></dt>
+      <dd>Trace interrupt requests.</dd>
+      <dt id="mfp"><a class="permalink" href="#mfp"><code class="Cm">mfp</code></a></dt>
+      <dd>Trace MFP register reads and writes.</dd>
+      <dt id="psg"><a class="permalink" href="#psg"><code class="Cm">psg</code></a></dt>
+      <dd>Trace PSG register reads and writes.</dd>
+      <dt id="ram"><a class="permalink" href="#ram"><code class="Cm">ram</code></a></dt>
+      <dd>Trace RAM reads and writes.</dd>
+      <dt id="reg"><a class="permalink" href="#reg"><code class="Cm">reg</code></a></dt>
+      <dd>Trace processor register reads and writes.</dd>
+      <dt id="rom"><a class="permalink" href="#rom"><code class="Cm">rom</code></a></dt>
+      <dd>Trace ROM reads.</dd>
+      <dt id="snd"><a class="permalink" href="#snd"><code class="Cm">snd</code></a></dt>
+      <dd>Trace DMA sound register reads and writes.</dd>
+      <dt id="trp"><a class="permalink" href="#trp"><code class="Cm">trp</code></a></dt>
+      <dd>Trace trap exceptions.</dd>
+      <dt id="wch"><a class="permalink" href="#wch"><code class="Cm">wch</code></a></dt>
+      <dd>Trace init, play and exit SNDH entries.</dd>
+      <dt id="zro"><a class="permalink" href="#zro"><code class="Cm">zro</code></a></dt>
+      <dd>Trace RAM reads and writes in address range 0-2047.</dd>
+    </dl>
+    </div>
+    <p class="Pp">The <code class="Fl">--trace</code> option can be combined
+        with the <code class="Fl">--disassemble</code> option. Review the
+        <code class="Fl">--disassemble</code> option for details.</p>
+  </dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Command_mode"><a class="permalink" href="#Command_mode">Command
+  mode</a></h1>
+<p class="Pp"><code class="Nm">psgplay</code> runs in command mode if it is not
+    compiled with ALSA for Linux, or PortAudio for Linux or Mac OS, or the
+    options <code class="Fl">-o</code>, <code class="Fl">--output</code>,
+    <code class="Fl">--start</code>, <code class="Fl">--stop</code>,
+    <code class="Fl">--length</code>, <code class="Fl">--disassemble</code> or
+    <code class="Fl">--trace</code> are given. Atari ST does not support command
+    mode.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Interactive_text_mode"><a class="permalink" href="#Interactive_text_mode">Interactive
+  text mode</a></h1>
+<p class="Pp">For Linux and Mac OS, terminal mode and ECMA-48 are used,
+    including support for job control such as process suspension.</p>
+<p class="Pp">The currently playing tune is indicated in reverse video. A cursor
+    is shown with &#x2018;<code class="Li">&gt;</code>&#x2019;. Keyboard
+    controls:</p>
+<p class="Pp"></p>
+<div class="Bd-indent">
+<dl class="Bl-tag Bl-compact">
+  <dt id="q">&#x27E8;<code class="Cm">escape</code>&#x27E9; |
+    <a class="permalink" href="#q"><code class="Cm">q</code></a></dt>
+  <dd>Quit.</dd>
+  <dt id="s"><a class="permalink" href="#s"><code class="Cm">s</code></a></dt>
+  <dd>Stop playing.</dd>
+  <dt id="p"><a class="permalink" href="#p"><code class="Cm">p</code></a> |
+    &#x27E8;<code class="Cm">spacebar</code>&#x27E9;</dt>
+  <dd>Toggle pause.</dd>
+  <dt id="r"><a class="permalink" href="#r"><code class="Cm">r</code></a> |
+    &#x27E8;<code class="Cm">left arrow</code>&#x27E9;</dt>
+  <dd>Rewind 1 second (during pause or play).</dd>
+  <dt id="f~2"><a class="permalink" href="#f~2"><code class="Cm">f</code></a> |
+    &#x27E8;<code class="Cm">right arrow</code>&#x27E9;</dt>
+  <dd>Fast forward 1 second (during pause or play).</dd>
+  <dt>&#x27E8;<code class="Cm">shift-R</code>&#x27E9;</dt>
+  <dd>Toggle repeat tunes.</dd>
+  <dt>&#x27E8;<code class="Cm">shift-S</code>&#x27E9;</dt>
+  <dd>Toggle single or all tunes.</dd>
+  <dt><code class="Cm">-</code></dt>
+  <dd>Decrease volume by 1 dB.</dd>
+  <dt id="+"><a class="permalink" href="#+"><code class="Cm">+</code></a></dt>
+  <dd>Increase volume by 1 dB.</dd>
+  <dt id="1"><a class="permalink" href="#1"><code class="Cm">1</code></a>,
+    <code class="Cm">2</code>, <code class="Cm"></code>...,
+    <code class="Cm">9</code></dt>
+  <dd>Play tunes 1, 2, ..., 9.</dd>
+  <dt id="_"><a class="permalink" href="#_"><code class="Cm">&lt;</code></a></dt>
+  <dd>Play the previous tune.</dd>
+  <dt id="_~2"><a class="permalink" href="#_~2"><code class="Cm">&gt;</code></a></dt>
+  <dd>Play the next tune.</dd>
+  <dt id="k"><a class="permalink" href="#k"><code class="Cm">k</code></a> |
+    &#x27E8;<code class="Cm">up arrow</code>&#x27E9;</dt>
+  <dd>Move the cursor up.</dd>
+  <dt id="j"><a class="permalink" href="#j"><code class="Cm">j</code></a> |
+    &#x27E8;<code class="Cm">down arrow</code>&#x27E9;</dt>
+  <dd>Move the cursor down.</dd>
+  <dt>&#x27E8;<code class="Cm">return</code>&#x27E9;</dt>
+  <dd>Play the tune at the cursor.</dd>
+</dl>
+</div>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Disassembly"><a class="permalink" href="#Disassembly">Disassembly</a></h1>
+<p class="Pp"><code class="Nm">psgplay</code> can disassemble SNDH files. This
+    can be used to debug, update metadata and reassemble SNDH files. The
+    <code class="Fl">---disassemble</code> option can be used for code
+    inspection. The <code class="Fl">---disassemble-header</code> option is the
+    safest choice when updating SNDH metadata, because most of the code is
+    retained with &#x2018;<code class="Li">dc.b</code>&#x2019; data bytes for
+    exact reassembly.</p>
+<p class="Pp">The disassembly is guided by instruction reachability from the
+    &#x2018;<code class="Li">init</code>&#x2019;,
+    &#x2018;<code class="Li">play</code>&#x2019;, and
+    &#x2018;<code class="Li">exit</code>&#x2019; entry points, to separate
+    executable instructions from data. To deal with interrupt code and
+    self-modifying code, use both the <code class="Fl">---disassemble</code> and
+    the <code class="Fl">---trace=cpu</code> options. The disassembly will then
+    print what the processor actually executed in memory, which may have been
+    modified by the program itself, rather than the contents of the SNDH file.
+    The tracing execution length can be set with the
+    <code class="Fl">---length</code> option.</p>
+<p class="Pp">The <code class="Fl">---remake-header</code> option can be used to
+    repair broken SNDH metadata such as missing tags, excessive whitespace, etc.
+    It can also be used to update or add new metadata, by editing the produced
+    assembly source code in an editor.</p>
+<p class="Pp">Disassembly makes it possible to supply bug fixes and metadata
+    updates in source patch form, for quick and easy review, application and
+    SNDH file reassembly.</p>
+<p class="Pp">Excerpt of disassembly with the
+    <code class="Fl">---disassemble</code> option:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>init:
+	bra.w	_init				; init
+exit:
+	bra.w	_exit				; exit
+play:
+	bra.w	_play				; play
+sndh:
+	dc.b	$53,$4e,$44,$48,$43,$4f,$4d,$4d	; SNDHCOMM
+	dc.b	$4d,$61,$64,$20,$4d,$61,$78,$00	; Mad Max.
+	dc.b	$52,$49,$50,$50,$47,$72,$61,$7a	; RIPPGraz
+	dc.b	$65,$79,$20,$2f,$20,$50,$48,$46	; ey / PHF
+	dc.b	$00,$43,$4f,$4e,$56,$47,$72,$61	; .CONVGra
+	dc.b	$7a,$65,$79,$20,$2f,$20,$50,$48	; zey / PH
+	dc.b	$46,$00,$54,$49,$54,$4c,$57,$61	; F.TITLWa
+	dc.b	$72,$70,$00,$23,$23,$30,$38,$00	; rp.##08.
+	dc.b	$54,$43,$35,$30,$00,$00        	; TC50..
+_init:
+	lea	_9a(pc),a0			; init
+	lea	_9e(pc),a1			; init
+	move.l	a0,(a1)				; init
+	subi.w	#1,d0				; init
+	lea	_b4a(pc),a0			; init
+	lea	_ac(pc),a1			; init
+	move.l	d0,d1				; init
+	asl.w	#3,d1				; init
+	movea.l	(a1,d1.w),a2			; init
+	addq.w	#6,d1				; init
+	move.w	(a1,d1.w),d0			; init
+	lea	_b4a(pc),a0			; init
+	adda.l	a2,a0				; init
+	lea	_ec(pc),a1			; init
+	move.l	a0,56(a1)			; init
+	move.l	a0,108(a1)			; init
+	clr.w	2104(a1)			; init
+	bsr.w	_ec				; init
+	lea	_f4(pc),a0			; init
+	lea	_9e(pc),a1			; init
+	move.l	a0,(a1)				; init
+_9a:
+	rts					; init
+_exit:
+	rts					; exit
+_9e:
+	dc.b	$00,$00,$00,$00
+_play:
+	movea.l	_9e(pc),a0			; play
+	jsr	(a0)				; play
+	rts					; play
+	...</pre>
+</div>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Notes"><a class="permalink" href="#Notes">Notes</a></h1>
+<p class="Pp"><code class="Nm">psgplay</code> does not yet completely emulate
+    the Atari STE LMC1992 tone (bass and treble) hardware.</p>
+<p class="Pp">Multiple filters using the <code class="Fl">--psg-mix</code>,
+    <code class="Fl">--psg-balance</code>, or
+    <code class="Fl">--psg-volume</code> options cannot be combined. The last
+    option given replaces any previous ones.</p>
+<p class="Pp"><code class="Nm">psgplay</code> audio has a DC offset for optimum
+    audio quality, because YM2149 chip music hardware, made in the 1970s,
+    fundamentally generates a unipolar signal which is converted into a bipolar
+    signal. It may be necessary to remove this DC offset with a 2-5 Hz high-pass
+    filter before post-processing.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="See_also"><a class="permalink" href="#See_also">See
+  also</a></h1>
+<p class="Pp"><a class="Xr" href="../libpsgplay/">libpsgplay(3)</a>
+    <a class="Xr" href="../libpsgplay-digital/">libpsgplay-digital(3)</a>
+    <a class="Xr" href="../libpsgplay-sndh/">libpsgplay-sndh(3)</a>
+    <a class="Xr" href="../libpsgplay-stereo/">libpsgplay-stereo(3)</a>
+    <a class="Xr" href="../libpsgplay-version/">libpsgplay-version(3)</a></p>
+<p class="Pp"><a class="Lk" href="https://sndh.atari.org/">SNDH archive</a></p>
+</section>
+</div>
+</body>
+</html>

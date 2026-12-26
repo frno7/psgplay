@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../../manual.css" type="text/css" media="all"/>
+  <title>LIBPSGPLAY(3) (psg play library manual)</title>
+</head>
+<body>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="Name"><a class="permalink" href="#Name">Name</a></h1>
+<p class="Pp"><code class="Nm">libpsgplay-sndh</code>,
+    <code class="Nm">sndh_identify</code>,
+    <code class="Nm">sndh_tag_subtune_count</code>,
+    <code class="Nm">sndh_tag_default_subtune</code>,
+    <code class="Nm">sndh_tag_subtune_time</code>,
+    <code class="Nm">sndh_tag_timer</code>,
+    <code class="Nm">sndh_tag_title</code>,
+    <code class="Nm">sndh_tag_composer</code>,
+    <code class="Nm">sndh_tag_year</code>,
+    <code class="Nm">sndh_tag_subtune_name</code>,
+    <code class="Nm">sndh_init_address</code>,
+    <code class="Nm">sndh_exit_address</code>,
+    <code class="Nm">sndh_play_address</code>,
+    <code class="Nm">sndh_tag_name</code>,
+    <code class="Nm">sndh_tag_text</code>,
+    <code class="Nm">sndh_tag_value</code>,
+    <code class="Nm">sndh_tag_integer</code>,
+    <code class="Nm">sndh_for_each_tag</code>,
+    <code class="Nm">sndh_for_each_tag_with_diagnostic</code>,
+    <code class="Nm">sndh_for_each_tag_with_header_size</code>,
+    <code class="Nm">sndh_for_each_tag_with_header_size_and_diagnostic</code>
+    &#x2014; <span class="Nd">music player library for Atari ST YM2149 SNDH
+    files</span></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Description"><a class="permalink" href="#Description">Description</a></h1>
+<p class="Pp"><code class="Cm">#include</code>
+    <code class="In">&lt;<a class="In">psgplay/sndh.h</a>&gt;</code></p>
+<dl class="Bl-tag">
+  <dt><var class="Ft">enum sndh_timer_type</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	SNDH_TIMER_A = 'A',
+	SNDH_TIMER_B = 'B',
+	SNDH_TIMER_C = 'C',
+	SNDH_TIMER_D = 'D',
+	SNDH_TIMER_V = 'V',
+}</pre>
+    </div>
+    <p class="Pp">SNDH timer type.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">SNDH_TIMER_A</var></dt>
+      <dd>MFP timer A</dd>
+      <dt><var class="Ar">SNDH_TIMER_B</var></dt>
+      <dd>MFP timer B</dd>
+      <dt><var class="Ar">SNDH_TIMER_C</var></dt>
+      <dd>MFP timer C</dd>
+      <dt><var class="Ar">SNDH_TIMER_D</var></dt>
+      <dd>MFP timer D</dd>
+      <dt><var class="Ar">SNDH_TIMER_V</var></dt>
+      <dd>vertical blank (VBL)</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt><var class="Ft">struct sndh_timer</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	enum sndh_timer_type type;
+	int frequency;
+}</pre>
+    </div>
+    <p class="Pp">SNDH timer type and frequency.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">type</var></dt>
+      <dd>type of SNDH timer</dd>
+      <dt><var class="Ar">frequency</var></dt>
+      <dd>timer frequency in Hz</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt id="sndh_identify"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_identify"><code class="Fn">sndh_identify</code></a>(<var class="Fa">const
+    void *data</var>, <var class="Fa">size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Is data SNDH?</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of data in octets, or greater</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return"><a class="permalink" href="#Return"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true"><code class="Dv" id="true">true</code></a>
+          if data seems to be SNDH, otherwise
+        <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_tag_subtune_count"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_tag_subtune_count"><code class="Fn">sndh_tag_subtune_count</code></a>(<var class="Fa">int
+    *subtune_count</var>, <var class="Fa">const void *data</var>,
+    <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Get SNDH subtune count.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">subtune_count</var></dt>
+      <dd>SNDH subtune count result, if determined</dd>
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~2"><a class="permalink" href="#Return~2"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true~2"><code class="Dv" id="true~2">true</code></a>
+          on success, otherwise <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_tag_default_subtune"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_tag_default_subtune"><code class="Fn">sndh_tag_default_subtune</code></a>(<var class="Fa">int
+    *default_subtune</var>, <var class="Fa">const void *data</var>,
+    <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Get SNDH default subtune.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">default_subtune</var></dt>
+      <dd>default SNDH subtune result, if determined</dd>
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~3"><a class="permalink" href="#Return~3"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true~3"><code class="Dv" id="true~3">true</code></a>
+          on success, otherwise <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_tag_subtune_time"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_tag_subtune_time"><code class="Fn">sndh_tag_subtune_time</code></a>(<var class="Fa">float
+    *duration</var>, <var class="Fa">int subtune</var>, <var class="Fa">const
+    void *data</var>, <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Get SNDH subtune duration time.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">duration</var></dt>
+      <dd>result of SNDH subtune duration in seconds, if determined</dd>
+      <dt><var class="Ar">subtune</var></dt>
+      <dd>subtune number, from 1</dd>
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~4"><a class="permalink" href="#Return~4"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true~4"><code class="Dv" id="true~4">true</code></a>
+          on success, otherwise <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_tag_timer"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_tag_timer"><code class="Fn">sndh_tag_timer</code></a>(<var class="Fa">struct
+    sndh_timer *timer</var>, <var class="Fa">const void *data</var>,
+    <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Get SNDH timer.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">timer</var></dt>
+      <dd>SNDH timer result, if determined</dd>
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~5"><a class="permalink" href="#Return~5"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true~5"><code class="Dv" id="true~5">true</code></a>
+          on success, otherwise <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_tag_title"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_tag_title"><code class="Fn">sndh_tag_title</code></a>(<var class="Fa">char
+    *title</var>, <var class="Fa">size_t length</var>, <var class="Fa">const
+    void *data</var>, <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Get SNDH title.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">title</var></dt>
+      <dd>SNDH title result, UTF-8 encoded, if determined</dd>
+      <dt><var class="Ar">length</var></dt>
+      <dd>maximum length of title buffer including
+        <code class="Dv">NUL</code></dd>
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~6"><a class="permalink" href="#Return~6"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true~6"><code class="Dv" id="true~6">true</code></a>
+          on success, otherwise <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_tag_composer"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_tag_composer"><code class="Fn">sndh_tag_composer</code></a>(<var class="Fa">char
+    *composer</var>, <var class="Fa">size_t length</var>, <var class="Fa">const
+    void *data</var>, <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Get SNDH composer.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">composer</var></dt>
+      <dd>SNDH composer result, UTF-8 encoded, if determined</dd>
+      <dt><var class="Ar">length</var></dt>
+      <dd>maximum length of composer buffer including
+          <code class="Dv">NUL</code></dd>
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~7"><a class="permalink" href="#Return~7"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true~7"><code class="Dv" id="true~7">true</code></a>
+          on success, otherwise <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_tag_year"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_tag_year"><code class="Fn">sndh_tag_year</code></a>(<var class="Fa">char
+    *year</var>, <var class="Fa">size_t length</var>, <var class="Fa">const void
+    *data</var>, <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Get SNDH year.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">year</var></dt>
+      <dd>SNDH year result, typically an integer string, if determined</dd>
+      <dt><var class="Ar">length</var></dt>
+      <dd>maximum length of year buffer including
+        <code class="Dv">NUL</code></dd>
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~8"><a class="permalink" href="#Return~8"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true~8"><code class="Dv" id="true~8">true</code></a>
+          on success, otherwise <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_tag_subtune_name"><var class="Ft">bool</var>
+    <a class="permalink" href="#sndh_tag_subtune_name"><code class="Fn">sndh_tag_subtune_name</code></a>(<var class="Fa">char
+    *name</var>, <var class="Fa">size_t length</var>, <var class="Fa">int
+    subtune</var>, <var class="Fa">const void *data</var>, <var class="Fa">const
+    size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">Get SNDH subtune name.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">name</var></dt>
+      <dd>SNDH subtune name result, UTF-8 encoded, if determined</dd>
+      <dt><var class="Ar">length</var></dt>
+      <dd>maximum length of name buffer including
+        <code class="Dv">NUL</code></dd>
+      <dt><var class="Ar">subtune</var></dt>
+      <dd>subtune number, from 1</dd>
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~9"><a class="permalink" href="#Return~9"><b class="Sy">Return</b></a></dt>
+      <dd><a class="permalink" href="#true~9"><code class="Dv" id="true~9">true</code></a>
+          on success, otherwise <code class="Dv">false</code>.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_init_address"><var class="Ft">size_t</var>
+    <a class="permalink" href="#sndh_init_address"><code class="Fn">sndh_init_address</code></a>(<var class="Fa">const
+    void *data</var>, <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">SNDH init address relative start of data.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~10"><a class="permalink" href="#Return~10"><b class="Sy">Return</b></a></dt>
+      <dd>Address offset relative start of data, otherwise zero.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_exit_address"><var class="Ft">size_t</var>
+    <a class="permalink" href="#sndh_exit_address"><code class="Fn">sndh_exit_address</code></a>(<var class="Fa">const
+    void *data</var>, <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">SNDH exit address relative start of data.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~11"><a class="permalink" href="#Return~11"><b class="Sy">Return</b></a></dt>
+      <dd>Address offset relative start of data, otherwise zero.</dd>
+    </dl>
+  </dd>
+  <dt id="sndh_play_address"><var class="Ft">size_t</var>
+    <a class="permalink" href="#sndh_play_address"><code class="Fn">sndh_play_address</code></a>(<var class="Fa">const
+    void *data</var>, <var class="Fa">const size_t size</var>);</dt>
+  <dd>
+    <p class="Pp">SNDH play address relative start of data.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return~12"><a class="permalink" href="#Return~12"><b class="Sy">Return</b></a></dt>
+      <dd>Address offset relative start of data, otherwise zero.</dd>
+    </dl>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Advanced_SNDH_tag_iteration"><a class="permalink" href="#Advanced_SNDH_tag_iteration">Advanced
+  SNDH tag iteration</a></h1>
+<p class="Pp">The following optional functions can be used to iterate over SNDH
+    tags.</p>
+<dl class="Bl-tag">
+  <dt id="_define"><a class="permalink" href="#_define"><code class="Cm">#define
+    sndh_tag_name</code></a></dt>
+  <dd>SNDH tag name.
+    <p class="Pp" id="sndh_for_each_tag">Use with
+        <a class="permalink" href="#sndh_for_each_tag"><code class="Fn">sndh_for_each_tag</code></a>(),
+        <code class="Fn">sndh_for_each_tag_with_diagnostic</code>(),
+        <code class="Fn">sndh_for_each_tag_with_header_size</code>() or
+        <code class="Fn">sndh_for_each_tag_with_header_size_and_diagnostic</code>().</p>
+  </dd>
+  <dt id="_define~2"><a class="permalink" href="#_define~2"><code class="Cm">#define
+    sndh_tag_text</code></a></dt>
+  <dd>SNDH tag UTF-8 text representation.
+    <p class="Pp" id="sndh_for_each_tag~2">Use with
+        <a class="permalink" href="#sndh_for_each_tag~2"><code class="Fn">sndh_for_each_tag</code></a>(),
+        <code class="Fn">sndh_for_each_tag_with_diagnostic</code>(),
+        <code class="Fn">sndh_for_each_tag_with_header_size</code>() or
+        <code class="Fn">sndh_for_each_tag_with_header_size_and_diagnostic</code>().</p>
+  </dd>
+  <dt id="_define~3"><a class="permalink" href="#_define~3"><code class="Cm">#define
+    sndh_tag_value</code></a></dt>
+  <dd>SNDH tag raw string representation.
+    <p class="Pp" id="sndh_for_each_tag~3">Use with
+        <a class="permalink" href="#sndh_for_each_tag~3"><code class="Fn">sndh_for_each_tag</code></a>(),
+        <code class="Fn">sndh_for_each_tag_with_diagnostic</code>(),
+        <code class="Fn">sndh_for_each_tag_with_header_size</code>() or
+        <code class="Fn">sndh_for_each_tag_with_header_size_and_diagnostic</code>().</p>
+  </dd>
+  <dt id="_define~4"><a class="permalink" href="#_define~4"><code class="Cm">#define
+    sndh_tag_integer</code></a></dt>
+  <dd>SNDH tag integer representation.
+    <p class="Pp" id="sndh_for_each_tag~4">Use with
+        <a class="permalink" href="#sndh_for_each_tag~4"><code class="Fn">sndh_for_each_tag</code></a>(),
+        <code class="Fn">sndh_for_each_tag_with_diagnostic</code>(),
+        <code class="Fn">sndh_for_each_tag_with_header_size</code>() or
+        <code class="Fn">sndh_for_each_tag_with_header_size_and_diagnostic</code>().</p>
+  </dd>
+  <dt id="_define~5"><a class="permalink" href="#_define~5"><code class="Cm">#define</code></a>
+    <code class="Fn">sndh_for_each_tag</code>(<var class="Fa">data</var>,
+    <var class="Fa">size</var>);</dt>
+  <dd>
+    <p class="Pp">Iterate over SNDH tags.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Note"><a class="permalink" href="#Note"><b class="Sy">Note</b></a></dt>
+      <dd>Some tags such as &quot;TIME&quot; and &quot;!#SN&quot; may have
+          multiple values and may be given more than once.</dd>
+    </dl>
+    <dl class="Bl-tag">
+      <dt id="Example"><a class="permalink" href="#Example"><b class="Sy">Example</b></a></dt>
+      <dd>Print all SNDH tags:
+        <div class="Bd Pp Li">
+        <pre>sndh_for_each_tag (sndh_data, sndh_size)
+        printf(&quot;%s %s\n&quot;, sndh_tag_name, sndh_tag_text);</pre>
+        </div>
+      </dd>
+    </dl>
+  </dd>
+  <dt id="_define~6"><a class="permalink" href="#_define~6"><code class="Cm">#define</code></a>
+    <a class="permalink" href="#sndh_for_each_tag_with_diagnostic"><code class="Fn" id="sndh_for_each_tag_with_diagnostic">sndh_for_each_tag_with_diagnostic</code></a>(<var class="Fa">data</var>,
+    <var class="Fa">size</var>, <var class="Fa">diag</var>);</dt>
+  <dd>
+    <p class="Pp">Iterate over SNDH tags with diagnostic.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+      <dt><var class="Ar">diag</var></dt>
+      <dd>pointer to &amp;struct sndh_diagnostic with callbacks, or
+          <code class="Dv">NULL</code> to ignore</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Note~2"><a class="permalink" href="#Note~2"><b class="Sy">Note</b></a></dt>
+      <dd>Some tags such as &quot;TIME&quot; and &quot;!#SN&quot; may have
+          multiple values and may be given more than once.</dd>
+    </dl>
+  </dd>
+  <dt id="_define~7"><a class="permalink" href="#_define~7"><code class="Cm">#define</code></a>
+    <a class="permalink" href="#sndh_for_each_tag_with_header_size"><code class="Fn" id="sndh_for_each_tag_with_header_size">sndh_for_each_tag_with_header_size</code></a>(<var class="Fa">data</var>,
+    <var class="Fa">size</var>, <var class="Fa">header_size</var>);</dt>
+  <dd>
+    <p class="Pp">Iterate over SNDH tags and compute SNDH header size.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+      <dt><var class="Ar">header_size</var></dt>
+      <dd>pointer to &amp;size_t to store SNDH header size, or
+          <code class="Dv">NULL</code> to ignore</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Note~3"><a class="permalink" href="#Note~3"><b class="Sy">Note</b></a></dt>
+      <dd>Some tags such as &quot;TIME&quot; and &quot;!#SN&quot; may have
+          multiple values and may be given more than once.</dd>
+    </dl>
+  </dd>
+  <dt id="_define~8"><a class="permalink" href="#_define~8"><code class="Cm">#define</code></a>
+    <a class="permalink" href="#sndh_for_each_tag_with_header_size_and_diagnostic"><code class="Fn" id="sndh_for_each_tag_with_header_size_and_diagnostic">sndh_for_each_tag_with_header_size_and_diagnostic</code></a>(<var class="Fa">data</var>,
+    <var class="Fa">size</var>, <var class="Fa">header_size</var>,
+    <var class="Fa">diag</var>);</dt>
+  <dd>
+    <p class="Pp">Iterate over SNDH tags and compute size with diagnostic.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>size of SNDH data in octets</dd>
+      <dt><var class="Ar">header_size</var></dt>
+      <dd>pointer to &amp;size_t to store SNDH header size, or
+          <code class="Dv">NULL</code> to ignore</dd>
+      <dt><var class="Ar">diag</var></dt>
+      <dd>pointer to &amp;struct sndh_diagnostic with callbacks, or
+          <code class="Dv">NULL</code> to ignore</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Note~4"><a class="permalink" href="#Note~4"><b class="Sy">Note</b></a></dt>
+      <dd>Some tags such as &quot;TIME&quot; and &quot;!#SN&quot; may have
+          multiple values and may be given more than once.</dd>
+    </dl>
+  </dd>
+  <dt><var class="Ft">struct sndh_diagnostic</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	void (*warn)(void *arg, const char *fmt, ...)
+		__attribute__((format(printf, 2, 3)));
+	void (*error)(void *arg, const char *fmt, ...)
+		__attribute__((format(printf, 2, 3)));
+	void *arg;
+}</pre>
+    </div>
+    <p class="Pp">SNDH tag diagnostic message callbacks.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">warn</var></dt>
+      <dd>diagnostic warning message</dd>
+      <dt><var class="Ar">error</var></dt>
+      <dd>diagnostic error message</dd>
+      <dt><var class="Ar">arg</var></dt>
+      <dd>optional callback argument, can be <code class="Dv">NULL</code></dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="See"><a class="permalink" href="#See"><b class="Sy">See
+        also</b></a></dt>
+      <dd><a class="permalink" href="#sndh_for_each_tag_with_diagnostic~2"><code class="Fn" id="sndh_for_each_tag_with_diagnostic~2">sndh_for_each_tag_with_diagnostic</code></a>(),
+          <code class="Fn">sndh_for_each_tag_with_header_size_and_diagnostic</code>()</dd>
+    </dl>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="See_also"><a class="permalink" href="#See_also">See
+  also</a></h1>
+<p class="Pp"><a class="Xr" href="../psgplay/">psgplay(1)</a>
+    <a class="Xr" href="../libpsgplay/">libpsgplay(3)</a>
+    <a class="Xr" href="../libpsgplay-digital/">libpsgplay-digital(3)</a>
+    <a class="Xr" href="../libpsgplay-stereo/">libpsgplay-stereo(3)</a>
+    <a class="Xr" href="../libpsgplay-version/">libpsgplay-version(3)</a></p>
+</section>
+</div>
+</body>
+</html>

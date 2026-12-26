@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../../manual.css" type="text/css" media="all"/>
+  <title>LIBPSGPLAY(3) (psg play library manual)</title>
+</head>
+<body>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="Name"><a class="permalink" href="#Name">Name</a></h1>
+<p class="Pp"><code class="Nm">libpsgplay-digital</code>,
+    <code class="Nm">psgplay_read_digital</code>,
+    <code class="Nm">psgplay_stop_digital_at_sample</code> &#x2014;
+    <span class="Nd">music player library for Atari ST YM2149 SNDH
+  files</span></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Description"><a class="permalink" href="#Description">Description</a></h1>
+<p class="Pp"><code class="Cm">#include</code>
+    <code class="In">&lt;<a class="In">psgplay/digital.h</a>&gt;</code></p>
+<p class="Pp"></p>
+<dl class="Bl-tag">
+  <dt id="Note"><a class="permalink" href="#Note"><b class="Sy">Note</b></a></dt>
+  <dd>These digital functions supply an unaltered 250.332 kHz digital form for
+      custom analogue filters and mixers.</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt><var class="Ft">union psgplay_digital_level</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	struct { uint8_t u4 : 4, uint8_t : 4, };
+	struct { uint8_t u5 : 5, uint8_t : 3, };
+	struct { uint8_t u6 : 6, uint8_t : 2, };
+	struct { uint8_t u7 : 7, uint8_t : 1, };
+	uint8_t u8;
+}</pre>
+    </div>
+    <p class="Pp">Digital PSG level.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">u4</var></dt>
+      <dd>4-bit channel level (AY-3-8910)</dd>
+      <dt><var class="Ar">u5</var></dt>
+      <dd>5-bit channel level (YM2149)</dd>
+      <dt><var class="Ar">u6</var></dt>
+      <dd>6-bit channel level</dd>
+      <dt><var class="Ar">u7</var></dt>
+      <dd>7-bit channel level</dd>
+      <dt><var class="Ar">u8</var></dt>
+      <dd>8-bit channel level</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt><var class="Ft">struct psgplay_digital_psg</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	union psgplay_digital_level lva;
+	union psgplay_digital_level lvb;
+	union psgplay_digital_level lvc;
+}</pre>
+    </div>
+    <p class="Pp">Digital PSG sample.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">lva</var></dt>
+      <dd>level of channel A</dd>
+      <dt><var class="Ar">lvb</var></dt>
+      <dd>level of channel B</dd>
+      <dt><var class="Ar">lvc</var></dt>
+      <dd>level of channel c</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt><var class="Ft">struct psgplay_digital_sound</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	int16_t left;
+	int16_t right;
+}</pre>
+    </div>
+    <p class="Pp">Digital sound sample.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">left</var></dt>
+      <dd>-32768..32767 level of left channel</dd>
+      <dt><var class="Ar">right</var></dt>
+      <dd>-32768..32767 level of right channel</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt><var class="Ft">struct psgplay_digital_mixer_volume</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	int8_t main;
+	int8_t left;
+	int8_t right;
+}</pre>
+    </div>
+    <p class="Pp">Digital mixer volume.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">main</var></dt>
+      <dd>main volume -80..0 dB</dd>
+      <dt><var class="Ar">left</var></dt>
+      <dd>left volume -40..0 dB</dd>
+      <dt><var class="Ar">right</var></dt>
+      <dd>right volume -40..0 dB</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt><var class="Ft">struct psgplay_digital_mixer_tone</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	int8_t bass;
+	int8_t treble;
+}</pre>
+    </div>
+    <p class="Pp">Digital mixer tone.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">bass</var></dt>
+      <dd>bass -12..12 dB</dd>
+      <dt><var class="Ar">treble</var></dt>
+      <dd>treble -12..12 dB</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt><var class="Ft">struct psgplay_digital_mixer</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	struct psgplay_digital_mixer_volume volume;
+	struct psgplay_digital_mixer_tone tone;
+	bool mix;
+}</pre>
+    </div>
+    <p class="Pp">Digital mixer.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">volume</var></dt>
+      <dd>main, left and right volumes</dd>
+      <dt><var class="Ar">tone</var></dt>
+      <dd>bass and treble</dd>
+      <dt><var class="Ar">mix</var></dt>
+      <dd>on <code class="Dv">true</code> mix both PSG and sampled sound, on
+          <code class="Dv">false</code> only sampled sound</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt><var class="Ft">struct psgplay_digital</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	struct psgplay_digital_psg psg;
+	struct psgplay_digital_sound sound;
+	struct psgplay_digital_mixer mixer;
+}</pre>
+    </div>
+    <p class="Pp">PSG play digital sample.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">psg</var></dt>
+      <dd>YM2149 Programmable Sound Generator (PSG)</dd>
+      <dt><var class="Ar">sound</var></dt>
+      <dd>Atari STE sound with 16-bit representation</dd>
+      <dt><var class="Ar">mixer</var></dt>
+      <dd>Atari STE volume and tone mixer</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt id="psgplay_read_digital"><var class="Ft">ssize_t</var>
+    <a class="permalink" href="#psgplay_read_digital"><code class="Fn">psgplay_read_digital</code></a>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">struct psgplay_digital *buffer</var>,
+    <var class="Fa">size_t count</var>);</dt>
+  <dd>
+    <p class="Pp">Read 250.332 kHz PSG play digital samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">buffer</var></dt>
+      <dd>buffer to read into, can be <code class="Dv">NULL</code> to
+        ignore</dd>
+      <dt><var class="Ar">count</var></dt>
+      <dd>number of digital samples to read</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return"><a class="permalink" href="#Return"><b class="Sy">Return</b></a></dt>
+      <dd>Number of read samples, at most <var class="Ar">count</var>. Zero
+          indicates PSG play has been stopped. Negative indicates failure.</dd>
+    </dl>
+  </dd>
+  <dt id="psgplay_stop_digital_at_sample"><var class="Ft">void</var>
+    <a class="permalink" href="#psgplay_stop_digital_at_sample"><code class="Fn">psgplay_stop_digital_at_sample</code></a>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">size_t index</var>);</dt>
+  <dd>
+    <p class="Pp">Stop PSG play after a given sample index.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object to stop</dd>
+      <dt><var class="Ar">index</var></dt>
+      <dd>digital sample index, from the start of the SNDH tune, to stop at</dd>
+    </dl>
+    </div>
+    <p class="Pp" id="psgplay_stop_digital_at_sample~2">Calling
+        <a class="permalink" href="#psgplay_stop_digital_at_sample~2"><code class="Fn">psgplay_stop_digital_at_sample</code></a>()
+        is optional, but it will allow PSG play to fade out stereo samples,
+        which prevents a sharp and often audible cut-off noise.</p>
+    <p class="Pp">The cut-off noise is due to the YM2149 PSG unipolar signal
+        being transformed into a bipolar signal for stereo sample mixing. PSG
+        play automatically fade in stereo samples for the first 10 ms.</p>
+    <dl class="Bl-tag">
+      <dt id="Note~2"><a class="permalink" href="#Note~2"><b class="Sy">Note</b></a></dt>
+      <dd><a class="permalink" href="#psgplay_read_digital~2"><code class="Fn" id="psgplay_read_digital~2">psgplay_read_digital</code></a>()
+          will permanently return zero to indicate that it has finished and
+          there are no more samples to be read.</dd>
+    </dl>
+    <dl class="Bl-tag">
+      <dt id="See"><a class="permalink" href="#See"><b class="Sy">See
+        also</b></a></dt>
+      <dd><a class="permalink" href="#psgplay_stop"><code class="Fn" id="psgplay_stop">psgplay_stop</code></a>(),
+          <a class="permalink" href="#psgplay_unstop"><code class="Fn" id="psgplay_unstop">psgplay_unstop</code></a>(),
+          <a class="permalink" href="#psgplay_stop_at_time"><code class="Fn" id="psgplay_stop_at_time">psgplay_stop_at_time</code></a>()</dd>
+    </dl>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="See_also"><a class="permalink" href="#See_also">See
+  also</a></h1>
+<p class="Pp"><a class="Xr" href="../psgplay/">psgplay(1)</a>
+    <a class="Xr" href="../libpsgplay/">libpsgplay(3)</a>
+    <a class="Xr" href="../libpsgplay-sndh/">libpsgplay-sndh(3)</a>
+    <a class="Xr" href="../libpsgplay-stereo/">libpsgplay-stereo(3)</a>
+    <a class="Xr" href="../libpsgplay-version/">libpsgplay-version(3)</a></p>
+</section>
+</div>
+</body>
+</html>

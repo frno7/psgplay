@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../../manual.css" type="text/css" media="all"/>
+  <title>LIBPSGPLAY(3) (psg play library manual)</title>
+</head>
+<body>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="Name"><a class="permalink" href="#Name">Name</a></h1>
+<p class="Pp"><code class="Nm">libpsgplay</code>,
+    <code class="Nm">psgplay_init</code>, <code class="Nm">psgplay_free</code>,
+    <code class="Nm">psgplay_stop</code>,
+    <code class="Nm">psgplay_unstop</code>,
+    <code class="Nm">psgplay_stop_at_time</code> &#x2014; <span class="Nd">music
+    player library for Atari ST YM2149 SNDH files</span></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Description"><a class="permalink" href="#Description">Description</a></h1>
+<p class="Pp"><code class="Cm">#include</code>
+    <code class="In">&lt;<a class="In">psgplay/psgplay.h</a>&gt;</code></p>
+<p class="Pp"></p>
+<dl class="Bl-tag">
+  <dt id="Example"><a class="permalink" href="#Example"><b class="Sy">Example</b></a></dt>
+  <dd>Write 44.1 kHz 16-bit stereo samples from track 1 on standard output:
+    <div class="Bd Pp Li">
+    <pre>struct psgplay *pp = psgplay_init(sndh_data, sndh_size, 1, 44100);
+if (!pp)
+        goto error;
+
+for (;;) {
+        struct psgplay_stereo buffer[4096];
+
+        const ssize_t r = psgplay_read_stereo(pp,
+                buffer, ARRAY_SIZE(buffer));
+
+        if (r &lt;= 0)
+                break;
+
+        const ssize_t s = sizeof(struct psgplay_stereo[r]);
+        const ssize_t w = write(STDOUT_FILENO, buffer, s);
+
+        if (w != s)
+                break;
+}
+
+psgplay_free(pp);</pre>
+    </div>
+  </dd>
+</dl>
+<dl class="Bl-tag">
+  <dt id="psgplay_init"><var class="Ft">struct psgplay *</var>
+    <a class="permalink" href="#psgplay_init"><code class="Fn">psgplay_init</code></a>(<var class="Fa">const
+    void *data</var>, <var class="Fa">size_t size</var>, <var class="Fa">int
+    track</var>, <var class="Fa">int frequency</var>);</dt>
+  <dd>
+    <p class="Pp">Initialise PSG play.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">data</var></dt>
+      <dd>SNDH data, must not be in compressed form</dd>
+      <dt><var class="Ar">size</var></dt>
+      <dd>SNDH size in octets</dd>
+      <dt><var class="Ar">track</var></dt>
+      <dd>subtune to play, from 1</dd>
+      <dt><var class="Ar">frequency</var></dt>
+      <dd>stereo sample frequency in Hz, or zero for digital reading</dd>
+    </dl>
+    </div>
+    <p class="Pp" id="sndh_tag_subtune_count">Use
+        <a class="permalink" href="#sndh_tag_subtune_count"><code class="Fn">sndh_tag_subtune_count</code></a>()
+        to determine the number of subtunes, and
+        <a class="permalink" href="#sndh_tag_default_subtune"><code class="Fn" id="sndh_tag_default_subtune">sndh_tag_default_subtune</code></a>()
+        for the default subtune.</p>
+    <p class="Pp" id="psgplay_read_stereo">Use
+        <a class="permalink" href="#psgplay_read_stereo"><code class="Fn">psgplay_read_stereo</code></a>()
+        if <var class="Ar">frequency</var> is nonzero, otherwise use
+        <a class="permalink" href="#psgplay_read_digital"><code class="Fn" id="psgplay_read_digital">psgplay_read_digital</code></a>().</p>
+    <dl class="Bl-tag">
+      <dt id="Return"><a class="permalink" href="#Return"><b class="Sy">Return</b></a></dt>
+      <dd>PSG play object, which must be freed with
+          <a class="permalink" href="#psgplay_free"><code class="Fn" id="psgplay_free">psgplay_free</code></a>(),
+          or <code class="Dv">NULL</code> on failure.</dd>
+    </dl>
+  </dd>
+  <dt><var class="Ft">void</var>
+    <code class="Fn">psgplay_free</code>(<var class="Fa">struct psgplay
+    *pp</var>);</dt>
+  <dd>
+    <p class="Pp">Free a PSG play object previously initialised.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object to free</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Note"><a class="permalink" href="#Note"><b class="Sy">Note</b></a></dt>
+      <dd>If <var class="Ar">pp</var> is <code class="Dv">NULL</code>, no
+          operation is performed.</dd>
+    </dl>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Advanced_stop_and_unstop"><a class="permalink" href="#Advanced_stop_and_unstop">Advanced
+  stop and unstop</a></h1>
+<p class="Pp">The following optional functions can be used to stop and unstop
+    playing.</p>
+<dl class="Bl-tag">
+  <dt id="psgplay_stop"><var class="Ft">void</var>
+    <a class="permalink" href="#psgplay_stop"><code class="Fn">psgplay_stop</code></a>(<var class="Fa">struct
+    psgplay *pp</var>);</dt>
+  <dd>
+    <p class="Pp">Stop a PSG play object previously initialised.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object to stop</dd>
+    </dl>
+    </div>
+    <p class="Pp" id="psgplay_stop~2">Calling
+        <a class="permalink" href="#psgplay_stop~2"><code class="Fn">psgplay_stop</code></a>()
+        is optional, but it will allow PSG play to fade out stereo samples,
+        which prevents a sharp and often audible cut-off noise.</p>
+    <p class="Pp">The cut-off noise is due to the YM2149 PSG unipolar signal
+        being transformed into a bipolar signal for stereo sample mixing. PSG
+        play automatically fade in stereo samples for the first 10 ms.</p>
+    <p class="Pp" id="psgplay_stop~3"><a class="permalink" href="#psgplay_stop~3"><code class="Fn">psgplay_stop</code></a>()
+        is mostly intended for interactive use, when the stop condition is not
+        known in advance.</p>
+    <dl class="Bl-tag">
+      <dt id="Note~2"><a class="permalink" href="#Note~2"><b class="Sy">Note</b></a></dt>
+      <dd><code class="Fn">psgplay_read_stereo</code>() will continue to read
+          samples for about 10 ms, after which it will permanently return zero
+          to indicate that it has finished fading out and there are no more
+          samples to be read.</dd>
+    </dl>
+    <dl class="Bl-tag">
+      <dt id="See"><a class="permalink" href="#See"><b class="Sy">See
+        also</b></a></dt>
+      <dd><code class="Fn">psgplay_stop_at_time</code>(),
+          <a class="permalink" href="#psgplay_stop_digital_at_sample"><code class="Fn" id="psgplay_stop_digital_at_sample">psgplay_stop_digital_at_sample</code></a>(),
+          <code class="Fn">psgplay_unstop</code>()</dd>
+    </dl>
+  </dd>
+  <dt><var class="Ft">void</var>
+    <code class="Fn">psgplay_unstop</code>(<var class="Fa">struct psgplay
+    *pp</var>);</dt>
+  <dd>
+    <p class="Pp">Cancel any previous stop to PSG play.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object to unstop</dd>
+    </dl>
+    </div>
+    <p class="Pp" id="psgplay_unstop"><a class="permalink" href="#psgplay_unstop"><code class="Fn">psgplay_unstop</code></a>()
+        cancels any previous calls to <code class="Fn">psgplay_stop</code>(),
+        <code class="Fn">psgplay_stop_at_time</code>() or
+        <a class="permalink" href="#psgplay_stop_digital_at_sample~2"><code class="Fn" id="psgplay_stop_digital_at_sample~2">psgplay_stop_digital_at_sample</code></a>().</p>
+    <p class="Pp" id="psgplay_unstop~2"><a class="permalink" href="#psgplay_unstop~2"><code class="Fn">psgplay_unstop</code></a>()
+        is mostly intended for interactive use, where one might change one's
+        mind on stopping.</p>
+  </dd>
+  <dt><var class="Ft">void</var>
+    <code class="Fn">psgplay_stop_at_time</code>(<var class="Fa">struct psgplay
+    *pp</var>, <var class="Fa">float time</var>);</dt>
+  <dd>
+    <p class="Pp">Stop PSG play at a given time.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object to stop</dd>
+      <dt><var class="Ar">time</var></dt>
+      <dd>time to stop at, in seconds, from the start of the SNDH tune</dd>
+    </dl>
+    </div>
+    <p class="Pp" id="psgplay_stop_at_time">Calling
+        <a class="permalink" href="#psgplay_stop_at_time"><code class="Fn">psgplay_stop_at_time</code></a>()
+        is optional, but it will allow PSG play to prefade out stereo samples,
+        which prevents a sharp and often audible cut-off noise.</p>
+    <p class="Pp">The cut-off noise is due to the YM2149 PSG unipolar signal
+        being transformed into a bipolar signal for stereo sample mixing. PSG
+        play automatically fade in stereo samples for the first 10 ms.</p>
+    <dl class="Bl-tag">
+      <dt id="Note~3"><a class="permalink" href="#Note~3"><b class="Sy">Note</b></a></dt>
+      <dd><a class="permalink" href="#psgplay_read_stereo~2"><code class="Fn" id="psgplay_read_stereo~2">psgplay_read_stereo</code></a>()
+          will permanently return zero to indicate that it has finished fading
+          out and there are no more samples to be read.</dd>
+    </dl>
+    <dl class="Bl-tag">
+      <dt id="See~2"><a class="permalink" href="#See~2"><b class="Sy">See
+        also</b></a></dt>
+      <dd><code class="Fn">psgplay_stop</code>(),
+          <code class="Fn">psgplay_unstop</code>(),
+          <a class="permalink" href="#psgplay_stop_digital_at_sample~3"><code class="Fn" id="psgplay_stop_digital_at_sample~3">psgplay_stop_digital_at_sample</code></a>()</dd>
+    </dl>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="See_also"><a class="permalink" href="#See_also">See
+  also</a></h1>
+<p class="Pp"><a class="Xr" href="../psgplay/">psgplay(1)</a>
+    <a class="Xr" href="../libpsgplay-digital/">libpsgplay-digital(3)</a>
+    <a class="Xr" href="../libpsgplay-sndh/">libpsgplay-sndh(3)</a>
+    <a class="Xr" href="../libpsgplay-stereo/">libpsgplay-stereo(3)</a>
+    <a class="Xr" href="../libpsgplay-version/">libpsgplay-version(3)</a></p>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../../manual.css" type="text/css" media="all"/>
+  <title>LIBPSGPLAY(3) (psg play library manual)</title>
+</head>
+<body>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="Name"><a class="permalink" href="#Name">Name</a></h1>
+<p class="Pp"><code class="Nm">libpsgplay-stereo</code>,
+    <code class="Nm">psgplay_read_stereo</code>,
+    <code class="Nm">psgplay_digital_to_stereo_empiric</code>,
+    <code class="Nm">psgplay_digital_to_stereo_linear</code>,
+    <code class="Nm">psgplay_digital_to_stereo_balance</code>,
+    <code class="Nm">psgplay_digital_to_stereo_volume</code>,
+    <code class="Nm">psgplay_digital_to_stereo_callback</code>,
+    <code class="Nm">psgplay_stereo_downsample_callback</code> &#x2014;
+    <span class="Nd">music player library for Atari ST YM2149 SNDH
+  files</span></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Description"><a class="permalink" href="#Description">Description</a></h1>
+<p class="Pp"><code class="Cm">#include</code>
+    <code class="In">&lt;<a class="In">psgplay/stereo.h</a>&gt;</code></p>
+<dl class="Bl-tag">
+  <dt><var class="Ft">struct psgplay_stereo</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	int16_t left;
+	int16_t right;
+}</pre>
+    </div>
+    <p class="Pp">PSG play stereo sample.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">left</var></dt>
+      <dd>16-bit left sample</dd>
+      <dt><var class="Ar">right</var></dt>
+      <dd>16-bit right sample</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt id="psgplay_read_stereo"><var class="Ft">ssize_t</var>
+    <a class="permalink" href="#psgplay_read_stereo"><code class="Fn">psgplay_read_stereo</code></a>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">struct psgplay_stereo *buffer</var>,
+    <var class="Fa">size_t count</var>);</dt>
+  <dd>
+    <p class="Pp">Read PSG play stereo samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">buffer</var></dt>
+      <dd>buffer to read into, can be <code class="Dv">NULL</code> to
+        ignore</dd>
+      <dt><var class="Ar">count</var></dt>
+      <dd>number of stereo (left and right) sample pairs to read</dd>
+    </dl>
+    </div>
+    <dl class="Bl-tag">
+      <dt id="Return"><a class="permalink" href="#Return"><b class="Sy">Return</b></a></dt>
+      <dd>Number of read samples, at most <var class="Ar">count</var>. Zero
+          indicates PSG play has been stopped. Negative indicates failure.</dd>
+    </dl>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Advanced_stereo_processing"><a class="permalink" href="#Advanced_stereo_processing">Advanced
+  stereo processing</a></h1>
+<p class="Pp">The following optional functions can be used to replace built-in
+    stereo processing parts.</p>
+<dl class="Bl-tag">
+  <dt>typedef void (*psgplay_digital_to_stereo_cb)(struct psgplay *pp,struct
+    psgplay_stereo *stereo, const struct psgplay_digital *digital,size_t count,
+    void *arg)</dt>
+  <dd>
+    <p class="Pp">Callback type to transform digital samples into stereo
+        samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">stereo</var></dt>
+      <dd>stereo samples</dd>
+      <dt><var class="Ar">digital</var></dt>
+      <dd>digital samples</dd>
+      <dt><var class="Ar">count</var></dt>
+      <dd>number of stereo samples to transform into digital samples</dd>
+      <dt id="psgplay_digital_to_stereo_callback"><var class="Ar">arg</var></dt>
+      <dd>argument supplied to
+          <a class="permalink" href="#psgplay_digital_to_stereo_callback"><code class="Fn">psgplay_digital_to_stereo_callback</code></a>()</dd>
+    </dl>
+    </div>
+    <p class="Pp">Use to replace digital to stereo samples processing within PSG
+        play.</p>
+    <dl class="Bl-tag">
+      <dt id="See"><a class="permalink" href="#See"><b class="Sy">See
+        also</b></a></dt>
+      <dd><a class="permalink" href="#psgplay_digital_to_stereo_callback~2"><code class="Fn" id="psgplay_digital_to_stereo_callback~2">psgplay_digital_to_stereo_callback</code></a>()</dd>
+    </dl>
+  </dd>
+  <dt><var class="Ft">void</var>
+    <code class="Fn">psgplay_digital_to_stereo_empiric</code>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">struct psgplay_stereo *stereo</var>,
+    <var class="Fa">const struct psgplay_digital *digital</var>,
+    <var class="Fa">size_t count</var>, <var class="Fa">void *arg</var>);</dt>
+  <dd>
+    <p class="Pp">Empiric stereo mix of digital samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">stereo</var></dt>
+      <dd>stereo samples</dd>
+      <dt><var class="Ar">digital</var></dt>
+      <dd>digital samples</dd>
+      <dt><var class="Ar">count</var></dt>
+      <dd>number of stereo samples to transform into digital samples</dd>
+      <dt><var class="Ar">arg</var></dt>
+      <dd>ignored, can be <code class="Dv">NULL</code></dd>
+    </dl>
+    </div>
+    <p class="Pp">YM2149 PSG channel mix, as measured on Atari ST hardware.</p>
+    <p class="Pp" id="psgplay_digital_to_stereo_empiric">Use
+        <a class="permalink" href="#psgplay_digital_to_stereo_empiric"><code class="Fn">psgplay_digital_to_stereo_empiric</code></a>()
+        as argument to
+        <code class="Fn">psgplay_digital_to_stereo_callback</code>().</p>
+  </dd>
+  <dt><var class="Ft">void</var>
+    <code class="Fn">psgplay_digital_to_stereo_linear</code>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">struct psgplay_stereo *stereo</var>,
+    <var class="Fa">const struct psgplay_digital *digital</var>,
+    <var class="Fa">size_t count</var>, <var class="Fa">void *arg</var>);</dt>
+  <dd>
+    <p class="Pp">Linear stereo mix of digital samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">stereo</var></dt>
+      <dd>stereo samples</dd>
+      <dt><var class="Ar">digital</var></dt>
+      <dd>digital samples</dd>
+      <dt><var class="Ar">count</var></dt>
+      <dd>number of stereo samples to transform into digital samples</dd>
+      <dt><var class="Ar">arg</var></dt>
+      <dd>ignored, can be <code class="Dv">NULL</code></dd>
+    </dl>
+    </div>
+    <p class="Pp" id="psgplay_digital_to_stereo_linear">Use
+        <a class="permalink" href="#psgplay_digital_to_stereo_linear"><code class="Fn">psgplay_digital_to_stereo_linear</code></a>()
+        as argument to
+        <code class="Fn">psgplay_digital_to_stereo_callback</code>().</p>
+  </dd>
+  <dt><var class="Ft">struct psgplay_psg_stereo_balance</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	float a;
+	float b;
+	float c;
+}</pre>
+    </div>
+    <p class="Pp">PSG play stereo channel balance.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">a</var></dt>
+      <dd>channel A balance, range -1 (left) .. 0 (mono) .. +1 (right)</dd>
+      <dt><var class="Ar">b</var></dt>
+      <dd>channel B balance, range -1 (left) .. 0 (mono) .. +1 (right)</dd>
+      <dt><var class="Ar">c</var></dt>
+      <dd>channel C balance, range -1 (left) .. 0 (mono) .. +1 (right)</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt id="psgplay_digital_to_stereo_balance"><var class="Ft">void</var>
+    <a class="permalink" href="#psgplay_digital_to_stereo_balance"><code class="Fn">psgplay_digital_to_stereo_balance</code></a>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">struct psgplay_stereo *stereo</var>,
+    <var class="Fa">const struct psgplay_digital *digital</var>,
+    <var class="Fa">size_t count</var>, <var class="Fa">void *arg</var>);</dt>
+  <dd>
+    <p class="Pp">Balance stereo mix of digital samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">stereo</var></dt>
+      <dd>stereo samples</dd>
+      <dt><var class="Ar">digital</var></dt>
+      <dd>digital samples</dd>
+      <dt><var class="Ar">count</var></dt>
+      <dd>number of stereo samples to transform into digital samples</dd>
+      <dt><var class="Ar">arg</var></dt>
+      <dd>pointer to struct psgplay_psg_stereo_balance</dd>
+    </dl>
+    </div>
+    <p class="Pp" id="psgplay_digital_to_stereo_balance~2">Use
+        <a class="permalink" href="#psgplay_digital_to_stereo_balance~2"><code class="Fn">psgplay_digital_to_stereo_balance</code></a>()
+        as argument to
+        <code class="Fn">psgplay_digital_to_stereo_callback</code>().</p>
+  </dd>
+  <dt><var class="Ft">struct psgplay_psg_stereo_volume</var></dt>
+  <dd>
+    <div class="Bd Pp Li">
+    <pre>{
+	float a;
+	float b;
+	float c;
+}</pre>
+    </div>
+    <p class="Pp">PSG play stereo channel volume.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">a</var></dt>
+      <dd>channel A volume, range 0 (off) .. +1 (max)</dd>
+      <dt><var class="Ar">b</var></dt>
+      <dd>channel B volume, range 0 (off) .. +1 (max)</dd>
+      <dt><var class="Ar">c</var></dt>
+      <dd>channel C volume, range 0 (off) .. +1 (max)</dd>
+    </dl>
+    </div>
+  </dd>
+  <dt id="psgplay_digital_to_stereo_volume"><var class="Ft">void</var>
+    <a class="permalink" href="#psgplay_digital_to_stereo_volume"><code class="Fn">psgplay_digital_to_stereo_volume</code></a>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">struct psgplay_stereo *stereo</var>,
+    <var class="Fa">const struct psgplay_digital *digital</var>,
+    <var class="Fa">size_t count</var>, <var class="Fa">void *arg</var>);</dt>
+  <dd>
+    <p class="Pp">Volume stereo mix of digital samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">stereo</var></dt>
+      <dd>stereo samples</dd>
+      <dt><var class="Ar">digital</var></dt>
+      <dd>digital samples</dd>
+      <dt><var class="Ar">count</var></dt>
+      <dd>number of stereo samples to transform into digital samples</dd>
+      <dt><var class="Ar">arg</var></dt>
+      <dd>pointer to struct psgplay_psg_stereo_volume</dd>
+    </dl>
+    </div>
+    <p class="Pp" id="psgplay_digital_to_stereo_volume~2">Use
+        <a class="permalink" href="#psgplay_digital_to_stereo_volume~2"><code class="Fn">psgplay_digital_to_stereo_volume</code></a>()
+        as argument to
+        <code class="Fn">psgplay_digital_to_stereo_callback</code>().</p>
+  </dd>
+  <dt><var class="Ft">void</var>
+    <code class="Fn">psgplay_digital_to_stereo_callback</code>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">const psgplay_digital_to_stereo_cb
+    cb</var>, <var class="Fa">void *arg</var>);</dt>
+  <dd>
+    <p class="Pp">Install callback to transform digital samples into stereo
+        samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">cb</var></dt>
+      <dd>callback</dd>
+      <dt><var class="Ar">arg</var></dt>
+      <dd>optional argument supplied to <var class="Ar">cb</var>, can be
+          <code class="Dv">NULL</code></dd>
+    </dl>
+    </div>
+    <p class="Pp">Use to replace digital to stereo samples processing within PSG
+        play.</p>
+    <dl class="Bl-tag">
+      <dt id="See~2"><a class="permalink" href="#See~2"><b class="Sy">See
+        also</b></a></dt>
+      <dd><a class="permalink" href="#psgplay_digital_to_stereo_empiric~2"><code class="Fn" id="psgplay_digital_to_stereo_empiric~2">psgplay_digital_to_stereo_empiric</code></a>(),
+          <code class="Fn">psgplay_digital_to_stereo_linear</code>(),
+          <code class="Fn">psgplay_digital_to_stereo_balance</code>(),
+          <code class="Fn">psgplay_digital_to_stereo_volume</code>()</dd>
+    </dl>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Advanced_downsampling"><a class="permalink" href="#Advanced_downsampling">Advanced
+  downsampling</a></h1>
+<p class="Pp">The following optional function can be used to replace built-in
+    stereo downsampling part.</p>
+<dl class="Bl-tag">
+  <dt>typedef size_t (*psgplay_stereo_downsample_cb)(struct psgplay_stereo
+    *resample, const struct psgplay_stereo *stereo,size_t count, void *arg)</dt>
+  <dd>
+    <p class="Pp">Callback type to downsample stereo samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">resample</var></dt>
+      <dd>downsampled stereo samples</dd>
+      <dt><var class="Ar">stereo</var></dt>
+      <dd>250.332 kHz stereo samples</dd>
+      <dt><var class="Ar">count</var></dt>
+      <dd>number of stereo samples to downsample</dd>
+      <dt id="psgplay_stereo_downsample_callback"><var class="Ar">arg</var></dt>
+      <dd>argument supplied to
+          <a class="permalink" href="#psgplay_stereo_downsample_callback"><code class="Fn">psgplay_stereo_downsample_callback</code></a>()</dd>
+    </dl>
+    </div>
+    <p class="Pp">Use to replace stereo downsample processing within PSG
+      play.</p>
+    <dl class="Bl-tag">
+      <dt id="Return~2"><a class="permalink" href="#Return~2"><b class="Sy">Return</b></a></dt>
+      <dd>Number of resamples, must be equal or less than
+          <var class="Ar">count</var>.</dd>
+    </dl>
+    <dl class="Bl-tag">
+      <dt id="See~3"><a class="permalink" href="#See~3"><b class="Sy">See
+        also</b></a></dt>
+      <dd><a class="permalink" href="#psgplay_stereo_downsample_callback~2"><code class="Fn" id="psgplay_stereo_downsample_callback~2">psgplay_stereo_downsample_callback</code></a>()</dd>
+    </dl>
+  </dd>
+  <dt><var class="Ft">void</var>
+    <code class="Fn">psgplay_stereo_downsample_callback</code>(<var class="Fa">struct
+    psgplay *pp</var>, <var class="Fa">const psgplay_stereo_downsample_cb
+    cb</var>, <var class="Fa">void *arg</var>);</dt>
+  <dd>
+    <p class="Pp">Install callback to downsample stereo samples.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">pp</var></dt>
+      <dd>PSG play object</dd>
+      <dt><var class="Ar">cb</var></dt>
+      <dd>callback</dd>
+      <dt><var class="Ar">arg</var></dt>
+      <dd>optional argument supplied to <var class="Ar">cb</var>, can be
+          <code class="Dv">NULL</code></dd>
+    </dl>
+    </div>
+    <p class="Pp">Use to replace stereo downsample processing within PSG
+      play.</p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="See_also"><a class="permalink" href="#See_also">See
+  also</a></h1>
+<p class="Pp"><a class="Xr" href="../psgplay/">psgplay(1)</a>
+    <a class="Xr" href="../libpsgplay/">libpsgplay(3)</a>
+    <a class="Xr" href="../libpsgplay-digital/">libpsgplay-digital(3)</a>
+    <a class="Xr" href="../libpsgplay-sndh/">libpsgplay-sndh(3)</a>
+    <a class="Xr" href="../libpsgplay-version/">libpsgplay-version(3)</a></p>
+</section>
+</div>
+</body>
+</html>

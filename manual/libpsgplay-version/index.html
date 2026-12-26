@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../../manual.css" type="text/css" media="all"/>
+  <title>LIBPSGPLAY(3) (psg play library manual)</title>
+</head>
+<body>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="Name"><a class="permalink" href="#Name">Name</a></h1>
+<p class="Pp"><code class="Nm">libpsgplay-version</code>,
+    <code class="Nm">PSGPLAY_VERSION_MAJOR</code>,
+    <code class="Nm">PSGPLAY_VERSION_MINOR</code>,
+    <code class="Nm">PSGPLAY_VERSION_PATCH</code>,
+    <code class="Nm">PSGPLAY_VERSION_FORMAT</code>,
+    <code class="Nm">PSGPLAY_VERSION_NUMBER</code>,
+    <code class="Nm">PSGPLAY_VERSION</code>,
+    <code class="Nm">psgplay_version</code> &#x2014; <span class="Nd">music
+    player library for Atari ST YM2149 SNDH files</span></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="Description"><a class="permalink" href="#Description">Description</a></h1>
+<p class="Pp"><code class="Cm">#include</code>
+    <code class="In">&lt;<a class="In">psgplay/version.h</a>&gt;</code></p>
+<dl class="Bl-tag">
+  <dt id="_define"><a class="permalink" href="#_define"><code class="Cm">#define
+    PSGPLAY_VERSION_MAJOR</code></a></dt>
+  <dd>PSG play major version integer.</dd>
+  <dt id="_define~2"><a class="permalink" href="#_define~2"><code class="Cm">#define
+    PSGPLAY_VERSION_MINOR</code></a></dt>
+  <dd>PSG play minor version integer.</dd>
+  <dt id="_define~3"><a class="permalink" href="#_define~3"><code class="Cm">#define
+    PSGPLAY_VERSION_PATCH</code></a></dt>
+  <dd>PSG play patch version integer.</dd>
+  <dt id="_define~4"><a class="permalink" href="#_define~4"><code class="Cm">#define</code></a>
+    <a class="permalink" href="#PSGPLAY_VERSION_FORMAT"><code class="Fn" id="PSGPLAY_VERSION_FORMAT">PSGPLAY_VERSION_FORMAT</code></a>(<var class="Fa">major</var>,
+    <var class="Fa">minor</var>, <var class="Fa">patch</var>);</dt>
+  <dd>
+    <p class="Pp">Format a PSG play semantic version as a single integer.</p>
+    <p class="Pp"></p>
+    <div class="Bd-indent">
+    <dl class="Bl-tag Bl-compact">
+      <dt><var class="Ar">major</var></dt>
+      <dd>major version integer</dd>
+      <dt><var class="Ar">minor</var></dt>
+      <dd>minor version integer</dd>
+      <dt><var class="Ar">patch</var></dt>
+      <dd>patch version integer</dd>
+    </dl>
+    </div>
+    <p class="Pp">Semantic versions formatted as single integers can be used for
+        comparisons, such as testing whether a semantic version is less than,
+        equal to, or greater than, another semantic version.</p>
+    <dl class="Bl-tag">
+      <dt id="Return"><a class="permalink" href="#Return"><b class="Sy">Return</b></a></dt>
+      <dd>PSG play semantic version formatted as a single integer.</dd>
+    </dl>
+    <dl class="Bl-tag">
+      <dt id="Example"><a class="permalink" href="#Example"><b class="Sy">Example</b></a></dt>
+      <dd>Version comparison using conditional C preprocessor directives:
+        <div class="Bd Pp Li">
+        <pre>#if PSGPLAY_VERSION_NUMBER &gt;= PSGPLAY_VERSION_FORMAT(1,2,3)
+    ... version is at least 1.2.3 ...
+#endf</pre>
+        </div>
+      </dd>
+    </dl>
+  </dd>
+  <dt id="_define~5"><a class="permalink" href="#_define~5"><code class="Cm">#define
+    PSGPLAY_VERSION_NUMBER</code></a></dt>
+  <dd>The PSG play semantic version formatted as a single integer.</dd>
+  <dt id="_define~6"><a class="permalink" href="#_define~6"><code class="Cm">#define
+    PSGPLAY_VERSION</code></a></dt>
+  <dd>PSG play version string.</dd>
+  <dt id="psgplay_version"><var class="Ft">static inline const char *</var>
+    <a class="permalink" href="#psgplay_version"><code class="Fn">psgplay_version</code></a>(<var class="Fa">void</var>);</dt>
+  <dd>
+    <p class="Pp">PSG play version string.</p>
+    <dl class="Bl-tag">
+      <dt id="Return~2"><a class="permalink" href="#Return~2"><b class="Sy">Return</b></a></dt>
+      <dd>PSG play version string.</dd>
+    </dl>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="See_also"><a class="permalink" href="#See_also">See
+  also</a></h1>
+<p class="Pp"><a class="Xr" href="../psgplay/">psgplay(1)</a>
+    <a class="Xr" href="../libpsgplay/">libpsgplay(3)</a>
+    <a class="Xr" href="../libpsgplay-digital/">libpsgplay-digital(3)</a>
+    <a class="Xr" href="../libpsgplay-sndh/">libpsgplay-sndh(3)</a>
+    <a class="Xr" href="../libpsgplay-stereo/">libpsgplay-stereo(3)</a></p>
+<p class="Pp"><a class="Lk" href="https://semver.org/">Semantic
+  versioning</a></p>
+</section>
+</div>
+</body>
+</html>
