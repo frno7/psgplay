@@ -1,214 +1,373 @@
-.TH PSGPLAY 1 2020-05-30 "PSG play manual"
-
-.SH NAME
-psgplay \- music player for Atari ST YM2149 SNDH files
-
-.SH SYNOPSIS
-.B psgplay [\fIOPTIONS\fR]... [\fIsndh-file\fR]
-
-.SH DESCRIPTION
-\fIPSG play\fR is a music player and emulator for the Atari ST
-Programmable Sound Generator (PSG) YM2149 and the SNDH file format.
-
-.SH OPTIONS
-\fIPSG play\fR accepts the following options.
-
-General options:
-
-.RS
-
-.TP
-.BR \-h ", " \-\-help
-Print the synopsis and exit.
-
-.TP
-.BR \-\-version
-Print \fIPSG play\fR version and exit.
-
-.TP
-.BR \-v ", " \-\-verbose
+.Dd 2026-12-23
+.Dt PSGPLAY 1 "PSG play manual"
+.Os
+.Sh Name
+.Nm psgplay
+.Nd music player for Atari ST YM2149 SNDH files
+.Sh Synopsis
+.Nm psgplay
+.Op option ...
+.Ao Ar "SNDH file" Ac
+.Pp
+.Nm psgplay
+.Fl h
+.Pp
+.Nm psgplay
+.Fl -help
+.Sh Description
+.Nm
+is a music player and emulator for the Atari ST programmable sound generator
+(PSG) YM2149 and the SNDH file format.
+.Ss General options
+.Bl -tag -width indent
+.It Fl h Ns , Fl -help
+Print synopsis and exit.
+.It Fl -version
+Print version and exit.
+.It Fl v Ns , Fl -verbose
 Increase verbosity. May be repeated.
-
-.TP
-.BR \-\-quiet
+.It Fl -quiet
 Decrease verbosity. May be repeated.
-
-.TP
-.BR \-i ", " \-\-info
+.It Fl i Ns , Fl -info
 Print SNDH file information and exit.
-
-.RE
-
-Play options:
-
-.RS
-
-.TP
-.BR \-o ", " \-\-output "=<" \fIfile\fR ">"
-Write audio output to the file in WAVE format,
-or, if ALSA is available, to an ALSA handle if prefixed with "alsa:"
-(default is "alsa:default"). See \fBNOTES\fR on post-processing audio.
-
-.TP
-.BR \-\-start "=<[" \fImm:\fR "]" \fIss\fR "[" \fI.ss\fR "]>"
+.El
+.Ss Play options
+.Bl -tag -width indent
+.It Fl o Ns , Fl -output Ns = Ns Ao Ar file Ac
+Write audio output to the file in WAVE format, or, if ALSA is available,
+to an ALSA handle if prefixed with
+.Ql alsa:
+(default is
+.Ql alsa:default ) .
+See the
+.Sx Notes
+subsection on post-processing audio.
+.It Fl -start Ns = Ns Ao Oo Ar mm Ns : Oc Ns Ar ss Ns Oo . Ns Ar ss Oc Ac
 Start playing at the given time, given in seconds, or minutes and seconds
 separated with a colon, and optionally subseconds.
-
-.TP
-.BR \-\-stop "=<[" \fImm:\fR "]" \fIss\fR "[" \fI.ss\fR "]|" \fIauto\fR "|" \fInever\fR ">"
+.It Fl -stop Ns = Ns Ao Oo Ar mm Ns : Oc Ns Ar ss Ns Oo . Ns Ar ss Oc | \
+Cm auto | Cm never Ac
 Stop playing at the given time, given in seconds, or minutes and seconds
-separated with a colon, and optionally subseconds, or automatically
-if the track has a known duration, or never.
-
-.TP
-.BR \-\-length "=<[" \fImm:\fR "]" \fIss\fR "[" \fI.ss\fR "]>"
+separated with a colon, and optionally subseconds, or automatically (default)
+if the tune has a known duration, or
+.Cm never .
+.It Fl -length Ns = Ns Ao Oo Ar mm Ns : Oc Ns Ar ss Ns Oo . Ns Ar ss Oc Ac
 Play for the given duration, given in seconds, or minutes and seconds
 separated with a colon, and optionally subseconds.
-
-.TP
-.BR \-m ", " \-\-mode "=<" \fIcommand\fR "|" \fItext\fR ">"
-\fIPSG play\fR defaults to \fIinteractive text mode\fR if it is compiled
-with ALSA for Linux or PortAudio for Linux or Mac OS.
-
-.TP
-.BR \-t ", " \-\-track "=<" \fInumber\fR ">"
-Set track number.
-
-.TP
-.BR \-f ", " \-\-frequency "=<" \fIfrequency\fR ">"
-Set audio frequency in Hz (default 44100).
-
-.TP
-.BR \-\-psg-mix "=<" \fIempiric\fR "|" \fIlinear\fR ">"
-Empiric (default) mixes the three PSG channels as measured on Atari ST hardware,
-having a lofi, crunchy, zesty quality; linear sums the channels to produce a
-cleaner, somewhat insipid sound. See \fBNOTES\fR on combining filters.
-
-.TP
-.BR \-\-psg-balance "=<" \fIA\fR ":" \fIB\fR ":" \fIC\fR ">"
-Set balance between -1 (left) and +1 (right) for PSG channels A, B and C.
-For example -0.4:0:+0.4 for stereo effect. Default is 0:0:0 for mono.
-A linear mix of PSG channels is forced. See \fBNOTES\fR on combining filters.
-
-.TP
-.BR \-\-psg-volume "=<" \fIA\fR ":" \fIB\fR ":" \fIC\fR ">"
-Set volume between 0 (off) and +1 (max) for PSG channels A, B and C.
-For example 0:0:1 to play channel C only. Default is 1:1:1. See \fBNOTES\fR
-on combining filters.
-
-.RE
-
-Disassembly options:
-
-.RS
-
-.TP
-.BR \-\-disassemble
+.It Fl -mode Ns = Ns Ao Cm command | Cm text Ac
+Default is interactive
+.Cm text
+mode for ALSA and PortAudio.
+.It Fl t Ns , Fl -track Ns = Ns Ao Ar number Ac
+Play tune
+.Ar number .
+.It Fl f Ns , Fl -frequency Ns = Ns Ao Ar frequency Ac
+Play with audio
+.Ar frequency
+in Hz (default 44100).
+.It Fl -psg-mix Ns = Ns Ao Cm empiric | Cm linear Ac
+Default is
+.Cm empiric ,
+mixing the three PSG channels as measured on Atari ST hardware, with a lofi,
+crunchy, zesty quality;
+.Cm linear
+sums the channels to produce a cleaner, somewhat insipid sound. See the
+.Sx Notes
+subsection on combining filters.
+.It Fl -psg-balance Ns = Ns Ao Ar A : Ns Ar B : Ns Ar C Ac
+Set balance between
+.Ql -1
+(left) and
+.Ql +1
+(right) for PSG channels
+.Ar A ,
+.Ar B
+and
+.Ar C .
+For example
+.Ql -0.4:0:+0.4
+for stereo effect. Default is
+.Ql 0:0:0
+for mono. A linear mix of PSG channels is forced. See the
+.Sx Notes
+subsection on combining filters.
+.It Fl -psg-volume Ns = Ns Ao Ar A : Ns Ar B : Ns Ar C Ac
+Set volume between
+.Ql 0
+(off) and
+.Ql +1
+(max) for PSG channels
+.Ar A ,
+.Ar B
+and
+.Ar C .
+For example
+.Ql 0:0:1
+to play channel C only. Default is
+.Ql 1:1:1 .
+See the
+.Sx Notes
+subsection on combining filters.
+.El
+.Ss Disassembly options
+See the
+.Sx Disassembly
+subsection for examples.
+.Bl -tag -width indent
+.It Fl -disassemble
 Disassemble SNDH file and exit. The disassembly is guided by instruction
-reachability from the \fIinit\fR, \fIplay\fR, and \fIexit\fR entry points,
+reachability from the
+.Ql init ,
+.Ql play ,
+and
+.Ql exit
+entry points,
 to separate executable instructions from data.
-
+.Pp
 To deal with interrupt code and self-modifying code, use both the
-\fB--disassemble\fR and the \fB--trace=cpu\fR options. The disassembly will
-then print what the processor actually executed in memory, which may have
-been modified by the program itself, rather than the contents of the SNDH
-file. The tracing execution length can be set with the \fB--length\fR option.
-
-.TP
-.BR \-\-disassemble-header
+.Fl -disassemble
+and the
+.Fl -trace Ns = Ns Cm cpu
+options. The disassembly will then print what the processor actually
+executed in memory, which may have been modified by the program itself,
+rather than the contents of the SNDH file. The tracing length can be set
+with the
+.Fl -length
+option.
+.It Fl -disassemble-header
 Disassemble SNDH file header and exit. This option is the safest choice
 when updating SNDH metadata, because most of the code is retained with
-\fIdc.b\fR data bytes for exact reassembly.
-
-.TP
-.BR \-\-disassemble-address
+.Ql dc.b
+data bytes for exact reassembly.
+.It Fl -disassemble-address
 Display address column in disassembly.
-
-.TP
-.BR \-\-remake-header
-Remake SNDH file header in disassembly. The can be used to repair broken
+.It Fl -remake-header
+Remake the SNDH file header in disassembly. The can be used to repair broken
 SNDH metadata such as missing tags, excessive whitespace, etc. It can also
 be used to update or add new metadata, by editing the produced assembly
 source code in an editor.
-
-.RE
-
-Trace options:
-
-.RS
-
-.TP
-.BR \-\-trace\-output "=<" \fIfile\fR ">"
-Write trace events to file (default stdout).
-
-.TP
-.BR \-\-trace "=<" \fIdevice\fR ">,..."
-Trace device operations of SNDH file and exit. The trace execution length
-can be set with the \fB--length\fR option. Default is 60 seconds. Devices:
-\fIall\fR,
-\fIblt\fR,
-\fIcpu\fR,
-\fIhlt\fR,
-\fIirq\fR,
-\fImfp\fR,
-\fIpsg\fR,
-\fIram\fR,
-\fIreg\fR,
-\fIrom\fR,
-\fIsnd\fR,
-\fItrp\fR,
-\fIwch\fR,
-\fIzro\fR.
-
-The \fB--trace\fR option can be combined with the \fB--disassemble\fR
-option. Review the \fB--disassemble\fR option manual section for details.
-
+.El
+.Ss Trace options
 The SNDH file is loaded in memory at address 40000 (in hexadecimal).
-
-.RE
-
-.SH COMMAND MODE
-\fIPSG play\fR runs in command mode if it is not compiled with ALSA for Linux,
-or PortAudio for Linux or Mac OS, or the options \fB-o\fR, \fB--output\fR,
-\fB--start\fR, \fB--stop\fR, \fB--length\fR, \fB--disassemble\fR or
-\fB--trace\fR are given. Atari ST does not support command mode.
-
-.SH INTERACTIVE TEXT MODE
+.Bl -tag -width indent
+.It Fl -trace-output Ns = Ns Ao Ar file Ac
+Write trace events to
+.Ar file
+(default standard output).
+.It Fl -trace Ns = Ns Ao Ar device Ns ,... Ac
+Trace comma separated list of devices. The trace length can be given with the
+.Fl -length
+option. Default is 60 seconds. Devices:
+.Pp
+.Bl -tag -width Ds -compact -offset 3u
+.It Cm all
+Trace all devices.
+.It Cm blt
+Trace blitter register reads and writes.
+.It Cm cpu
+Trace processor instructions.
+.It Cm hlt
+Trace exceptions causing the processor to halt.
+.It Cm irq
+Trace interrupt requests.
+.It Cm mfp
+Trace MFP register reads and writes.
+.It Cm psg
+Trace PSG register reads and writes.
+.It Cm ram
+Trace RAM reads and writes.
+.It Cm reg
+Trace processor register reads and writes.
+.It Cm rom
+Trace ROM reads.
+.It Cm snd
+Trace DMA sound register reads and writes.
+.It Cm trp
+Trace trap exceptions.
+.It Cm wch
+Trace init, play and exit SNDH entries.
+.It Cm zro
+Trace RAM reads and writes in address range 0-2047.
+.El
+.Pp
+The
+.Fl -trace
+option can be combined with the
+.Fl -disassemble
+option. Review the
+.Fl -disassemble
+option for details.
+.El
+.Sh Command mode
+.Nm
+runs in command mode if it is not compiled with ALSA for Linux,
+or PortAudio for Linux or Mac OS, or the options
+.Fl o ,
+.Fl -output ,
+.Fl -start ,
+.Fl -stop ,
+.Fl -length ,
+.Fl -disassemble
+or
+.Fl -trace
+are given. Atari ST does not support command mode.
+.Sh Interactive text mode
 For Linux and Mac OS, terminal mode and ECMA-48 are used, including support
 for job control such as process suspension.
-
+.Pp
 The currently playing tune is indicated in reverse video. A cursor is
-shown with \fI>\fR. Keyboard controls:
-
-    \fIescape\fR or \fIq\fR to quit;
-    \fIs\fR to stop;
-    \fIp\fR or \fIspacebar\fR to toggle pause;
-    \fIr\fR or \fIleft arrow\fR to rewind 1 second (during pause or play);
-    \fIf\fR or \fIright arrow\fR to fast forward 1 second (during pause or play);
-    \fIshift\fR-\fIR\fR to toggle repeat tunes;
-    \fIshift\fR-\fIS\fR to toggle single or all tunes;
-    \fI-\fR to decrease volume;
-    \fI+\fR to increase volume;
-    \fI1\fR, \fI2\fR, ..., \fI9\fR to play tunes 1, 2, ..., 9;
-    \fI<\fR to play the previous tune;
-    \fI>\fR to play the next tune;
-    \fIk\fR or \fIup arrow\fR to move the cursor up;
-    \fIj\fR or \fIdown arrow\fR to move the cursor down;
-    \fIreturn\fR to play the tune at the cursor.
-
-.SH RESOURCES
-https://github.com/frno7/psgplay
-
-.SH NOTES
-\fIPSG play\fR does not yet completely emulate the Atari STE LMC1992 tone
+shown with
+.Ql > .
+Keyboard controls:
+.Pp
+.Bl -tag -width 20n -compact -offset 3u
+.It Ao Cm escape Ac | Cm q
+Quit.
+.It Cm s
+Stop playing.
+.It Cm p | Aq Cm spacebar
+Toggle pause.
+.It Cm r | Aq Cm left arrow
+Rewind 1 second (during pause or play).
+.It Cm f | Aq Cm right arrow
+Fast forward 1 second (during pause or play).
+.It Aq Cm shift-R
+Toggle repeat tunes.
+.It Aq Cm shift-S
+Toggle single or all tunes.
+.It Cm -
+Decrease volume by 1 dB.
+.It Cm +
+Increase volume by 1 dB.
+.It Cm 1 , 2 , \& . . . , 9
+Play tunes 1, 2, ..., 9.
+.It Cm <
+Play the previous tune.
+.It Cm >
+Play the next tune.
+.It Cm k | Aq Cm up arrow
+Move the cursor up.
+.It Cm j | Aq Cm down arrow
+Move the cursor down.
+.It Aq Cm return
+Play the tune at the cursor.
+.El
+.Sh Disassembly
+.Nm
+can disassemble SNDH files. This can be used to debug, update
+metadata and reassemble SNDH files. The
+.Fl --disassemble
+option can be used for code inspection. The
+.Fl --disassemble-header
+option is the safest choice when updating SNDH metadata, because most of
+the code is retained with
+.Ql dc.b
+data bytes for exact reassembly.
+.Pp
+The disassembly is guided by instruction reachability from the
+.Ql init ,
+.Ql play ,
+and
+.Ql exit
+entry points, to separate executable instructions from data. To deal with
+interrupt code and self-modifying code, use both the
+.Fl --disassemble
+and the
+.Fl --trace=cpu
+options. The disassembly will then print what the processor actually
+executed in memory, which may have been modified by the program itself,
+rather than the contents of the SNDH file. The tracing execution length
+can be set with the
+.Fl --length
+option.
+.Pp
+The
+.Fl --remake-header
+option can be used to repair broken SNDH metadata such as missing tags,
+excessive whitespace, etc. It can also be used to update or add new metadata,
+by editing the produced assembly source code in an editor.
+.Pp
+Disassembly makes it possible to supply bug fixes and metadata updates
+in source patch form, for quick and easy review, application and SNDH file
+reassembly.
+.Pp
+Excerpt of disassembly with the
+.Fl --disassemble
+option:
+.Bd -literal -offset indent
+init:
+	bra.w	_init				; init
+exit:
+	bra.w	_exit				; exit
+play:
+	bra.w	_play				; play
+sndh:
+	dc.b	$53,$4e,$44,$48,$43,$4f,$4d,$4d	; SNDHCOMM
+	dc.b	$4d,$61,$64,$20,$4d,$61,$78,$00	; Mad Max.
+	dc.b	$52,$49,$50,$50,$47,$72,$61,$7a	; RIPPGraz
+	dc.b	$65,$79,$20,$2f,$20,$50,$48,$46	; ey / PHF
+	dc.b	$00,$43,$4f,$4e,$56,$47,$72,$61	; .CONVGra
+	dc.b	$7a,$65,$79,$20,$2f,$20,$50,$48	; zey / PH
+	dc.b	$46,$00,$54,$49,$54,$4c,$57,$61	; F.TITLWa
+	dc.b	$72,$70,$00,$23,$23,$30,$38,$00	; rp.##08.
+	dc.b	$54,$43,$35,$30,$00,$00        	; TC50..
+_init:
+	lea	_9a(pc),a0			; init
+	lea	_9e(pc),a1			; init
+	move.l	a0,(a1)				; init
+	subi.w	#1,d0				; init
+	lea	_b4a(pc),a0			; init
+	lea	_ac(pc),a1			; init
+	move.l	d0,d1				; init
+	asl.w	#3,d1				; init
+	movea.l	(a1,d1.w),a2			; init
+	addq.w	#6,d1				; init
+	move.w	(a1,d1.w),d0			; init
+	lea	_b4a(pc),a0			; init
+	adda.l	a2,a0				; init
+	lea	_ec(pc),a1			; init
+	move.l	a0,56(a1)			; init
+	move.l	a0,108(a1)			; init
+	clr.w	2104(a1)			; init
+	bsr.w	_ec				; init
+	lea	_f4(pc),a0			; init
+	lea	_9e(pc),a1			; init
+	move.l	a0,(a1)				; init
+_9a:
+	rts					; init
+_exit:
+	rts					; exit
+_9e:
+	dc.b	$00,$00,$00,$00
+_play:
+	movea.l	_9e(pc),a0			; play
+	jsr	(a0)				; play
+	rts					; play
+	...
+.Ed
+.Sh Notes
+.Nm
+does not yet completely emulate the Atari STE LMC1992 tone
 (bass and treble) hardware.
-
-Multiple filters using the \fB--psg-mix\fR, \fB--psg-balance\fR, or
-\fB--psg-volume\fR options cannot be combined. The last option given
-replaces any previous ones.
-
-\fIPSG play\fR audio has a DC offset for optimum audio quality, because
+.Pp
+Multiple filters using the
+.Fl -psg-mix ,
+.Fl -psg-balance ,
+or
+.Fl -psg-volume
+options cannot be combined. The last option given replaces any previous ones.
+.Pp
+.Nm
+audio has a DC offset for optimum audio quality, because
 YM2149 chip music hardware, made in the 1970s, fundamentally generates
 a unipolar signal which is converted into a bipolar signal. It may be
 necessary to remove this DC offset with a 2-5 Hz high-pass filter before
 post-processing.
+.Sh See also
+.Xr libpsgplay 3
+.Xr libpsgplay-digital 3
+.Xr libpsgplay-sndh 3
+.Xr libpsgplay-stereo 3
+.Xr libpsgplay-version 3
+.Pp
+.Lk https://sndh.atari.org/ "SNDH archive"

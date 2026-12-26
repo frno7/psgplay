@@ -1,0 +1,15 @@
+.Dd 2026-12-23
+.Dt LIBPSGPLAY 3 "PSG play library manual"
+.Os
+.Sh Name
+.Nm libpsgplay-stereo ,
+.so doc/libpsgplay-stereo.3.name
+.Nd music player library for Atari ST YM2149 SNDH files
+.Sh Description
+.so doc/libpsgplay-stereo.3.description
+.Sh See also
+.Xr psgplay 1
+.Xr libpsgplay 3
+.Xr libpsgplay-digital 3
+.Xr libpsgplay-sndh 3
+.Xr libpsgplay-version 3

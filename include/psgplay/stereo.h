@@ -29,20 +29,30 @@ struct psgplay_stereo {
  * @buffer: buffer to read into, can be %NULL to ignore
  * @count: number of stereo (left and right) sample pairs to read
  *
- * Return: number of read stereo sample pairs, zero for end of samples
- * indicating PSG play has been stopped, or negative on failure
+ * Return: Number of read samples, at most @count. Zero indicates PSG play
+ * has been stopped. Negative indicates failure.
  */
 ssize_t psgplay_read_stereo(struct psgplay *pp,
 	struct psgplay_stereo *buffer, size_t count);
 
 /**
- * psgplay_digital_to_stereo_cb - callback type to transform digital samples
- * 	into stereo samples
+ * DOC: Advanced stereo processing
+ *
+ * The following optional functions can be used to replace built-in stereo
+ * processing parts.
+ */
+
+/**
+ * typedef psgplay_digital_to_stereo_cb - callback type to transform digital samples into stereo samples
  * @pp: PSG play object
  * @stereo: stereo samples
  * @digital: digital samples
  * @count: number of stereo samples to transform into digital samples
  * @arg: argument supplied to psgplay_digital_to_stereo_callback()
+ *
+ * Use to replace digital to stereo samples processing within PSG play.
+ *
+ * See also: psgplay_digital_to_stereo_callback()
  */
 typedef void (*psgplay_digital_to_stereo_cb)(struct psgplay *pp,
 	struct psgplay_stereo *stereo, const struct psgplay_digital *digital,
@@ -57,6 +67,9 @@ typedef void (*psgplay_digital_to_stereo_cb)(struct psgplay *pp,
  * @arg: ignored, can be %NULL
  *
  * YM2149 PSG channel mix, as measured on Atari ST hardware.
+ *
+ * Use psgplay_digital_to_stereo_empiric() as argument to
+ * psgplay_digital_to_stereo_callback().
  */
 void psgplay_digital_to_stereo_empiric(struct psgplay *pp,
 	struct psgplay_stereo *stereo, const struct psgplay_digital *digital,
@@ -69,6 +82,9 @@ void psgplay_digital_to_stereo_empiric(struct psgplay *pp,
  * @digital: digital samples
  * @count: number of stereo samples to transform into digital samples
  * @arg: ignored, can be %NULL
+ *
+ * Use psgplay_digital_to_stereo_linear() as argument to
+ * psgplay_digital_to_stereo_callback().
  */
 void psgplay_digital_to_stereo_linear(struct psgplay *pp,
 	struct psgplay_stereo *stereo, const struct psgplay_digital *digital,
@@ -93,6 +109,9 @@ struct psgplay_psg_stereo_balance {
  * @digital: digital samples
  * @count: number of stereo samples to transform into digital samples
  * @arg: pointer to struct psgplay_psg_stereo_balance
+ *
+ * Use psgplay_digital_to_stereo_balance() as argument to
+ * psgplay_digital_to_stereo_callback().
  */
 void psgplay_digital_to_stereo_balance(struct psgplay *pp,
 	struct psgplay_stereo *stereo, const struct psgplay_digital *digital,
@@ -117,40 +136,53 @@ struct psgplay_psg_stereo_volume {
  * @digital: digital samples
  * @count: number of stereo samples to transform into digital samples
  * @arg: pointer to struct psgplay_psg_stereo_volume
+ *
+ * Use psgplay_digital_to_stereo_volume() as argument to
+ * psgplay_digital_to_stereo_callback().
  */
 void psgplay_digital_to_stereo_volume(struct psgplay *pp,
 	struct psgplay_stereo *stereo, const struct psgplay_digital *digital,
 	size_t count, void *arg);
 
 /**
- * psgplay_digital_to_stereo_callback - invoke callback to transform digital
- * 	samples into stereo samples
+ * psgplay_digital_to_stereo_callback - install callback to transform digital samples into stereo samples
  * @pp: PSG play object
  * @cb: callback
  * @arg: optional argument supplied to @cb, can be %NULL
+ *
+ * Use to replace digital to stereo samples processing within PSG play.
+ *
+ * See also: psgplay_digital_to_stereo_empiric(),
+ * psgplay_digital_to_stereo_linear(), psgplay_digital_to_stereo_balance(),
+ * psgplay_digital_to_stereo_volume()
  */
 void psgplay_digital_to_stereo_callback(struct psgplay *pp,
 	const psgplay_digital_to_stereo_cb cb, void *arg);
 
 /**
- * psgplay_stereo_downsample_cb - callback type to downsample stereo samples
+ * typedef psgplay_stereo_downsample_cb - callback type to downsample stereo samples
  * @resample: downsampled stereo samples
  * @stereo: 250.332 kHz stereo samples
  * @count: number of stereo samples to downsample
  * @arg: argument supplied to psgplay_stereo_downsample_callback()
  *
- * Return: number of resamples, must be equal or less than @count
+ * Use to replace stereo downsample processing within PSG play.
+ *
+ * Return: Number of resamples, must be equal or less than @count.
+ *
+ * See also: psgplay_stereo_downsample_callback()
  */
 typedef size_t (*psgplay_stereo_downsample_cb)(
 	struct psgplay_stereo *resample, const struct psgplay_stereo *stereo,
 	size_t count, void *arg);
 
 /**
- * psgplay_stereo_downsample_callback - invoke callback to downsample
- * 	stereo samples
+ * psgplay_stereo_downsample_callback - install callback to downsample stereo samples
  * @pp: PSG play object
  * @cb: callback
  * @arg: optional argument supplied to @cb, can be %NULL
+ *
+ * Use to replace stereo downsample processing within PSG play.
  */
 void psgplay_stereo_downsample_callback(struct psgplay *pp,
 	const psgplay_stereo_downsample_cb cb, void *arg);

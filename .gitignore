@@ -7,6 +7,8 @@
 *.o.d
 *.elf
 *.dylib
+*.html
 /GPATH
 /GRTAGS
 /GTAGS
+/tags

@@ -11,6 +11,13 @@
 #include <stdint.h>
 #include <sys/types.h>
 
+/**
+ * DOC: Note
+ *
+ * These digital functions supplies an unaltered 250.332 kHz digital form
+ * for custom analogue filters and mixers.
+ */
+
 struct psgplay;		/* PSG play object */
 
 #if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
@@ -89,7 +96,7 @@ struct psgplay_digital_mixer_tone {
  * struct psgplay_digital_mixer - digital mixer
  * @volume: main, left and right volumes
  * @tone: bass and treble
- * @mix: on true mix both PSG and sampled sound, on false only sampled sound
+ * @mix: on %true mix both PSG and sampled sound, on %false only sampled sound
  */
 struct psgplay_digital_mixer {
 	struct psgplay_digital_mixer_volume volume;
@@ -115,8 +122,8 @@ struct psgplay_digital {
  * @buffer: buffer to read into, can be %NULL to ignore
  * @count: number of digital samples to read
  *
- * Return: number of read samples, zero for end of samples indicating
- * PSG play has been stopped, or negative on failure
+ * Return: Number of read samples, at most @count. Zero indicates PSG play
+ * has been stopped. Negative indicates failure.
  */
 ssize_t psgplay_read_digital(struct psgplay *pp,
 	struct psgplay_digital *buffer, size_t count);
@@ -130,14 +137,14 @@ ssize_t psgplay_read_digital(struct psgplay *pp,
  * PSG play to fade out stereo samples, which prevents a sharp and often
  * audible cut-off noise.
  *
- * Note: psgplay_read_digital() will permanently return zero to indicate that
- * it has finished and there are no more samples to be read.
- *
- * See also psgplay_stop(), psgplay_unstop() and psgplay_stop_at_time().
- *
  * The cut-off noise is due to the YM2149 PSG unipolar signal being
  * transformed into a bipolar signal for stereo sample mixing. PSG play
  * automatically fade in stereo samples for the first 10 ms.
+ *
+ * Note: psgplay_read_digital() will permanently return zero to indicate that
+ * it has finished and there are no more samples to be read.
+ *
+ * See also: psgplay_stop(), psgplay_unstop(), psgplay_stop_at_time()
  */
 void psgplay_stop_digital_at_sample(struct psgplay *pp, size_t index);
 

@@ -63,6 +63,10 @@ for use with [Cowbell](https://github.com/demozoo/cowbell). These are built with
 
 # How to build
 
+Review the file
+[`INSTALL`](https://github.com/frno7/psgplay/blob/main/INSTALL)
+for installation instructions.
+
 This repository has Git [submodules](https://git-scm.com/docs/git-submodule)
 so clone it with the `--recurse-submodules` option, or do
 `git submodule update --init --recursive`.
@@ -79,9 +83,7 @@ For Atari ST, do `make TARGET_COMPILE=m68k-elf- PSGPLAY.TOS`.
 For [Javascript](https://en.wikipedia.org/wiki/JavaScript),
 [Webassembly](https://en.wikipedia.org/wiki/WebAssembly), and the
 [Emscripten](https://en.wikipedia.org/wiki/Emscripten) compiler, do
-`make HOST_CC=emcc web`. The PSG play library is available with
-[Cowbell](https://github.com/demozoo/cowbell), having a particular
-focus on [demoscene](https://en.wikipedia.org/wiki/Demoscene) music.
+`make HOST_CC=emcc web`.
 
 The `BUILD_CC`, `HOST_AR`, `HOST_CC`, and `TARGET_CC` with `TARGET_LD`
 [`Makefile`](https://github.com/frno7/psgplay/blob/main/Makefile)
@@ -96,14 +98,11 @@ Set `prefix` to change the directory, for example
 and so on. Set `DESTDIR` for
 [staged installs](https://www.gnu.org/prep/standards/html_node/DESTDIR.html).
 
-
-Review the file
-[`INSTALL`](https://github.com/frno7/psgplay/blob/main/INSTALL)
-for installation instructions.
-
 # How to use
 
-PSG play options for Linux and Mac OS:
+Review the [`psgplay` manual](https://frno7.github.io/psgplay/manual/psgplay/).
+
+Brief summary of options:
 
 
 ```
@@ -189,16 +188,8 @@ output support is present, PSG play will default to
 
 For Linux and Mac OS, [TTY](https://en.wikipedia.org/wiki/Tty_(Unix)) mode
 and [ECMA-48](https://en.wikipedia.org/wiki/ANSI_escape_code) are used,
-including support for job control such as process suspension.
-
-For Atari ST, text mode and [VT52](https://en.wikipedia.org/wiki/VT52)
-are used. See issues
-[#5](https://github.com/frno7/psgplay/issues/5) and
-[#6](https://github.com/frno7/psgplay/issues/6)
-for ideas about additional
-[serial port](https://en.wikipedia.org/wiki/Serial_port) and
-[GEM](https://en.wikipedia.org/wiki/GEM_(desktop_environment))
-user interfaces.
+including support for job control such as process suspension. For Atari ST,
+text mode and [VT52](https://en.wikipedia.org/wiki/VT52) are used.
 
 The currently playing tune is indicated in
 [reverse video](https://en.wikipedia.org/wiki/Reverse_video).
@@ -227,40 +218,27 @@ or with PortAudio for Linux or Mac OS, or the options `-o`, `--output`, `--start
 `--stop`, `--length`, `--disassemble` or `--trace` are given. Atari ST
 does not support _command mode_.
 
-## Improving performance
-
-Most modern processors made during the last 20 years or so will easily
-play in real-time, often using less than 10 % of processor resources.
-However, they may struggle if other processes demand a lot of the system
-at the same time.
-
-On Linux, increasing the size of the ALSA buffer is the most effective
-method to improve performance. _Interactive text mode_ uses a very small
-buffer, 0.1 seconds, to remain responsive when using the keyboard.
-_Command mode_ uses the default ALSA buffer size of the system, which may
-(or may not) be significantly larger. Since _command mode_ is noninteractive,
-audio latency is not a problem when the size of the buffer increases. One
-approach is to double the duration of the system ALSA buffer until
-performance problems disappear. Starting with, say, 5 seconds,
-then 10 seconds, then 20 seconds, and so on. Try to configure the ALSA
-parameter `buffer_time` (set in microseconds).
-
-The [`nice`](https://en.wikipedia.org/wiki/Nice_(Unix)) command can also
-be used to improve scheduling priority for PSG play.
-
 ## Library form
 
 PSG play is compiled into the static library
 `lib/psgplay/libpsgplay.a` and the shared library `lib/psgplay/libpsgplay.so`. The
 [application programming interface](https://en.wikipedia.org/wiki/Application_programming_interface)
-(API) is documented in
-[`include/psgplay/psgplay.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/psgplay.h),
-[`include/psgplay/stereo.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/stereo.h),
-[`include/psgplay/sndh.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/sndh.h).
+(API) is documented in the
+
+- [`libpsgplay` manual](https://frno7.github.io/psgplay/manual/libpsgplay/)
+  (source [`include/psgplay/psgplay.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/psgplay.h)),
+- [`libpsgplay-stereo` manual](https://frno7.github.io/psgplay/manual/libpsgplay-stereo/)
+  (source [`include/psgplay/stereo.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/stereo.h)),
+- [`libpsgplay-sndh` manual](https://frno7.github.io/psgplay/manual/libpsgplay-sndh/)
+  (source [`include/psgplay/sndh.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/sndh.h)),
+- [`libpsgplay-version` manual](https://frno7.github.io/psgplay/manual/libpsgplay-version/)
+  (source [`include/psgplay/version.h`](https://github.com/frno7/psgplay/blob/main/script/version)).
 
 The library also supplies an unaltered 250.332 kHz digital form for custom
-analogue filters and mixers. This digital interface is documented in
-[`include/psgplay/digital.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/digital.h).
+analogue filters and mixers. This digital interface is documented in the
+
+- [`libpsgplay-digital` manual](https://frno7.github.io/psgplay/manual/libpsgplay-digital/)
+  (source [`include/psgplay/digital.h`](https://github.com/frno7/psgplay/blob/main/include/psgplay/digital.h)).
 
 There are two simple examples on how to use the PSG play library:
 
@@ -268,86 +246,6 @@ There are two simple examples on how to use the PSG play library:
   is an example on how to display SNDH tags;
 - [`lib/example/example-play.c`](https://github.com/frno7/psgplay/blob/main/lib/example/example-play.c)
   is an example on how to play an SNDH file in 44.1 kHz stereo.
-
-## Disassembly
-
-PSG play can disassemble SNDH files. This can be used to debug, update
-metadata and reassemble SNDH files. The `--disassemble` option can be used
-for code inspection. The `--disassemble-header` option is the safest
-choice when updating SNDH metadata, because most of the code is retained
-with `dc.b` data bytes for exact reassembly.
-
-The disassembly is guided by instruction reachability from the `init`,
-`play`, and `exit` entry points, to separate executable instructions from
-data. To deal with interrupt code and
-[self-modifying code](https://en.wikipedia.org/wiki/Self-modifying_code),
-use both the `--disassemble` and the `--trace=cpu` options. The disassembly
-will then print what the processor actually executed in memory, which may
-have been modified by the program itself, rather than the contents of the
-SNDH file. The tracing execution length can be set with the `--length`
-option.
-
-The `--remake-header` option can be used to repair broken SNDH metadata such
-as missing tags, excessive whitespace, etc. It can also be used to update or
-add new metadata, by editing the produced assembly source code in an editor.
-
-Excerpt of disassembly with the `--disassemble` option:
-
-```
-init:
-	bra.w	_init				; init
-exit:
-	bra.w	_exit				; exit
-play:
-	bra.w	_play				; play
-sndh:
-	dc.b	$53,$4e,$44,$48,$43,$4f,$4d,$4d	; SNDHCOMM
-	dc.b	$4d,$61,$64,$20,$4d,$61,$78,$00	; Mad Max.
-	dc.b	$52,$49,$50,$50,$47,$72,$61,$7a	; RIPPGraz
-	dc.b	$65,$79,$20,$2f,$20,$50,$48,$46	; ey / PHF
-	dc.b	$00,$43,$4f,$4e,$56,$47,$72,$61	; .CONVGra
-	dc.b	$7a,$65,$79,$20,$2f,$20,$50,$48	; zey / PH
-	dc.b	$46,$00,$54,$49,$54,$4c,$57,$61	; F.TITLWa
-	dc.b	$72,$70,$00,$23,$23,$30,$38,$00	; rp.##08.
-	dc.b	$54,$43,$35,$30,$00,$00        	; TC50..
-_init:
-	lea	_9a(pc),a0			; init
-	lea	_9e(pc),a1			; init
-	move.l	a0,(a1)				; init
-	subi.w	#1,d0				; init
-	lea	_b4a(pc),a0			; init
-	lea	_ac(pc),a1			; init
-	move.l	d0,d1				; init
-	asl.w	#3,d1				; init
-	movea.l	(a1,d1.w),a2			; init
-	addq.w	#6,d1				; init
-	move.w	(a1,d1.w),d0			; init
-	lea	_b4a(pc),a0			; init
-	adda.l	a2,a0				; init
-	lea	_ec(pc),a1			; init
-	move.l	a0,56(a1)			; init
-	move.l	a0,108(a1)			; init
-	clr.w	2104(a1)			; init
-	bsr.w	_ec				; init
-	lea	_f4(pc),a0			; init
-	lea	_9e(pc),a1			; init
-	move.l	a0,(a1)				; init
-_9a:
-	rts					; init
-_exit:
-	rts					; exit
-_9e:
-	dc.b	$00,$00,$00,$00
-_play:
-	movea.l	_9e(pc),a0			; play
-	jsr	(a0)				; play
-	rts					; play
-	...
-```
-
-Disassembly makes it possible to supply bug fixes and metadata updates
-in source [patch](https://en.wikipedia.org/wiki/Patch_%28Unix%29) form,
-for quick and easy review, application and SNDH file reassembly.
 
 # How it works
 

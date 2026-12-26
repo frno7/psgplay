@@ -42,34 +42,59 @@ do
 #ifndef PSGPLAY_VERSION_H
 #define PSGPLAY_VERSION_H
 
+/**
+ * PSGPLAY_VERSION_MAJOR - PSG play major version integer
+ */
 #define PSGPLAY_VERSION_MAJOR $major
+
+/**
+ * PSGPLAY_VERSION_MINOR - PSG play minor version integer
+ */
 #define PSGPLAY_VERSION_MINOR $minor
+
+/**
+ * PSGPLAY_VERSION_PATCH - PSG play patch version integer
+ */
 #define PSGPLAY_VERSION_PATCH $patch
 
+/**
+ * PSGPLAY_VERSION_FORMAT - format a PSG play semantic version as a single integer
+ * @major: major version integer
+ * @minor: minor version integer
+ * @patch: patch version integer
+ *
+ * Semantic versions formatted as single integers can be used for comparisons,
+ * such as testing whether a semantic version is less than, equal to,
+ * or greater than, another semantic version.
+ *
+ * Return: PSG play semantic version formatted as a single integer.
+ *
+ * Example: Version comparison using conditional C preprocessor directives:
+ *  #if PSGPLAY_VERSION_NUMBER >= PSGPLAY_VERSION_FORMAT(1,2,3)
+ *      ... version is at least 1.2.3 ...
+ *  #endf
+ */
 #define PSGPLAY_VERSION_FORMAT(major, minor, patch) \\
 	(((major)<<16) | ((minor)<<8) | (patch))
 
+/**
+ * PSGPLAY_VERSION_NUMBER - the PSG play semantic version formatted as a single integer
+ */
 #define PSGPLAY_VERSION_NUMBER	\\
 	PSGPLAY_VERSION_FORMAT(	\\
 	PSGPLAY_VERSION_MAJOR,	\\
 	PSGPLAY_VERSION_MINOR,	\\
 	PSGPLAY_VERSION_PATCH)
 
+/**
+ * PSGPLAY_VERSION - PSG play version string
+ */
 #define PSGPLAY_VERSION "'"'"$ver"'"'"
 
 /**
- * The PSGPLAY_VERSION_NUMBER and PSGPLAY_VERSION_FORMAT() macros can be used
- * for conditional C preprocessor directives. Example:
+ * psgplay_version - PSG play version string
  *
- * #if PSGPLAY_VERSION_NUMBER >= PSGPLAY_VERSION_FORMAT(1,2,3)
- *    ... version is at least 1.2.3 ...
- * #endf
- */
-
-/**
- * psgplay_version - return PSG play version
- *
- * Return: version string of the PSG play library
+ * Return: PSG play version string.
  */
 static inline const char *psgplay_version(void) { return PSGPLAY_VERSION; }
 

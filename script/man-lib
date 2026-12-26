@@ -1,0 +1,426 @@
+#!/usr/bin/env bash
+
+set -e
+set -o pipefail
+
+manual()
+{
+	local cmd="$1"
+	shift
+
+	gawk -v cmd="$cmd" '
+		function is_fn(s) {
+			if (s ~ /^typedef/)
+				return 0
+			return s !~ /[#{}]/ && index(s, "(") || s ~ /inline/
+		}
+
+		function is_td(s) {
+			return s ~ /^typedef/
+		}
+
+		function is_dt(s) {
+			return s ~ /{/ && s !~ /inline/
+		}
+
+		function is_md(s) {
+			return s ~ /^#define\s+[a-zA-Z0-9_]+(\s|$)/
+		}
+
+		function is_mf(s) {
+			return s ~ /^#define\s+[a-zA-Z0-9_]+\(/
+		}
+
+		function is_name(s) {
+			return is_fn(s) || is_md(s) || is_mf(s)
+		}
+
+		function trim_nl(s) {
+			sub(/^\n*/, "", s)
+			sub(/\n*$/, "", s)
+			gsub(/\n\n+/, "\n", s)
+			return s
+		}
+
+		function trim_sect_start(s) {
+			sub(/^(\.Pp\n)+/, "", s)
+			return s
+		}
+
+		function trim_pp_end(s) {
+			sub(/(\.Pp\n)+$/, "", s)
+			return s
+		}
+
+		function format_bitfield(s) {
+			gsub(/[A-Z0-9]+_BITFIELD\(/, "", s)
+			gsub(/\s+;\)[)]+\s+/, " ", s)
+			return s
+		}
+
+		function format_continuation(s) {
+			sub(/\s*\\.*$/, "", s)
+			return s
+		}
+
+		function format_fn_type(s) {
+			sub(/\s*[a-zA-Z0-9_]+\(.*$/, "", s)
+			return s
+		}
+
+		function format_fn_name(s) {
+			sub(/\(.*$/, "", s)
+			sub(/^.* /, "", s)
+			sub(/[^a-zA-Z_]+/, "", s)
+			return s
+		}
+
+		function format_mf_name(s) {
+			sub(/\(.*$/, "", s)
+			sub(/^.* /, "", s)
+			sub(/[^a-zA-Z#_]+/, "", s)
+			return s
+		}
+
+		function format_fn_args(s, a) {
+			delete a
+			sub(/^.*\(/, "", s)
+			sub(/\).*$/, "", s)
+			split(s, a, /\s*,\s*/)
+		}
+
+		function format_fn(s,   t, a, r) {
+			r = sprintf(".It Xo\n.Ft %s\n.Fo %s",
+				format_fn_type(s),
+				format_fn_name(s))
+
+			format_fn_args(s, a)
+			for (t in a)
+				r = r "\n" sprintf(".Fa \"%s\"", a[t])
+
+			return r "\n.Fc Xc\n"
+		}
+
+		function format_td(s) {
+			sub(/;$/, "", s)
+			gsub(/\n\s+/, "", s)
+			gsub(/\s\s+/, " ", s)
+			return sprintf(".It Xo\n%s\n.Xc\n", s)
+		}
+
+		function format_dt_type(s) {
+			sub(/^\s*/, "", s)
+			sub(/\s+.*$/, "", s)
+			return s
+		}
+
+		function format_dt_name(s) {
+			sub(/^\s*[a-z]+\s+/, "", s)
+			sub(/\s+.*$/, "", s)
+			return s
+		}
+
+		function format_dt_decl(s) {
+			sub(/^[^{]*/, "", s)
+			sub(/;$/, "", s)
+			return s
+		}
+
+		function format_dt(s) {
+			return sprintf(".It Xo\n.Ft %s %s",
+					format_dt_type(s),
+					format_dt_name(s)) "\n.Xc\n" \
+			       sprintf(".Bd -literal\n%s\n.Ed\n",
+					format_dt_decl(s))
+		}
+
+		function format_md_type(s) {
+			sub(/^\s*/, "", s)
+			sub(/\s+.*$/, "", s)
+			return s
+		}
+
+		function format_md_name(s) {
+			sub(/^\s*[^ \t]+\s+/, "", s)
+			sub(/\s+.*$/, "", s)
+			return s
+		}
+
+		function format_md(s) {
+			return sprintf(".It Cm %s %s\n.Pp",
+				format_md_type(s),
+				format_md_name(s))
+		}
+
+		function format_mf(s,   t, a, r) {
+			r = sprintf(".It Xo Cm %s", format_fn_type(s)) "\n" \
+			    sprintf(".Fo %s", format_mf_name(s))
+
+			format_fn_args(s, a)
+			for (t in a)
+				r = r "\n" sprintf(".Fa \"%s\"", a[t])
+
+			return r "\n.Fc\n.Xc\n"
+		}
+
+		function format_arg_name(s) {
+			sub(/^[^@]+@/, "", s)
+			sub(/:.*$/, "", s)
+			return s
+		}
+
+		function format_hl(s) {
+			s = gensub(/\s*%([_a-zA-Z0-9]+)([.,;]*)\s*/, "\n.Dv \\1 \\2\n", "g", s)
+			s = gensub(/\s*@([_a-zA-Z0-9]+)([.,;]*)\s*/, "\n.Ar \\1 \\2\n", "g", s)
+			s = gensub(/\s*([_a-zA-Z0-9]+)\(\)([.,;]*)\s*/, "\n.Fn \\1 \\2\n", "g", s)
+			gsub(/\s+\n/, "\n", s)
+			return s
+		}
+
+		function format_arg_desc(s) {
+			sub(/^[^:]+:/, "", s)
+			sub(/^\s*/, "", s)
+			return trim_nl(format_hl(s))
+		}
+
+		function format_arg(s) {
+			return sprintf(".It Ar %s\n%s\n",
+				format_arg_name(s),
+				format_arg_desc(s))
+		}
+
+		function format_sect_line(s) {
+			sub(/^ \*\s*/, "", s)
+			sub(/\s*$/, "", s)
+			return s ? trim_nl(format_hl(s)) : ".Pp"
+		}
+
+		function format_sect(s) {
+			return format_sect_line(s) "\n"
+		}
+
+		function format_name(s) {
+			return is_fn(s) ? format_fn_name(s) :
+			       is_md(s) ? format_md_name(s) :
+			       is_mf(s) ? format_mf_name(s) : s
+		}
+
+		filename != FILENAME {
+			filename = FILENAME
+			sub(/[^/]+\//, "", filename)
+			include = sprintf(".Cm \"#include\"\n.In %s", filename)
+			filename = FILENAME
+		}
+
+		function print_description(s) {
+			if (include) {
+				decl = (decl ? trim_pp_end(decl) : "") include "\n" \
+					".Pp\n.Bl -tag -width indent\n"
+				include = ""
+			}
+
+			if (is_fn(s))
+				decl = (decl ? decl : "") format_fn(s)
+			else if (is_td(s))
+				decl = (decl ? decl : "") format_td(s)
+			else if (is_dt(s))
+				decl = (decl ? decl : "") format_dt(s)
+			else if (is_md(s))
+				decl = (decl ? decl : "") format_md(s)
+			else if (is_mf(s))
+				decl = (decl ? decl : "") format_mf(s)
+			else
+				decl = (decl ? decl : "") s
+
+			if (short)
+				desc = (desc ? desc : "") sprintf(".Pp\n%s\n", short)
+			if (args) {
+				args = ".Bl -tag -width 10n -compact -offset 3u\n" args ".El\n"
+				desc = (desc ? desc : "") sprintf(".Pp\n%s.Pp\n", args)
+			}
+			if (is_md(s))
+				desc = (desc ? desc : "") ".Pp\n"
+			if (sect)
+				desc = (desc ? desc : "") sprintf("%s", sect)
+		}
+
+		function capitalise(s) {
+			return toupper(substr(s, 1, 1)) substr(s, 2)
+		}
+
+		function note_start(   t) {
+			if (!note) {
+				t = $0
+				sub(/:.*$/, "", t)
+				sub(/^ \*\s+/, "", t)
+				sub(/^[^:]*:\s*/, " * ")
+
+				sect = (sect ? trim_pp_end(sect) : "") \
+					".Bl -tag -width 10n\n" \
+					".It Sy " t "\n"
+				note = 1
+			}
+		}
+
+		function note_end() {
+			if (note) {
+				sect = (sect ? sect : "") ".El\n"
+				note = 0
+			}
+		}
+
+		function literal_start() {
+			if (!literal) {
+				sect = (sect ? trim_pp_end(sect) : "") ".Bd -literal\n"
+				literal = 1
+			}
+		}
+
+		function literal_end() {
+			if (literal) {
+				sect = (sect ? sect : "") ".Ed\n"
+				literal = 0
+			}
+		}
+
+		function format_literal(s) {
+			sub(/^ \*  /, "", s)
+			gsub(/\\/, "\\\\", s)
+			return s "\n"
+		}
+
+		$0 ~ /^\/\*\*$/ {
+			man = 1
+			doc = 0
+			pl = 0
+			note = 0
+			next
+		}
+
+		$0 ~ /^ \* DOC:/ && man && !short {
+			doc = 1
+
+			if ($0 ~ /DOC:.*[^ \t]/) {
+				desc = $0
+				sub(/^.*DOC:\s*/, ".It Sy \"", desc)
+				sub(/$/, "\"\n", desc)
+			}
+
+			next
+		}
+
+		$0 ~ /^ \* .* - / && man && !doc && !short {
+			sub(/^[^-]+ - /, "")
+			short = capitalise($0)
+			if (short !~ /[.?!]$/)
+				short = short "."
+			next
+		}
+
+		$0 ~ /^ \* @/ && man && !doc {
+			args = (args ? args : "") format_arg($0)
+			next
+		}
+
+		$0 ~ /^ \*\// && man {
+			literal_end()
+			note_end()
+			next
+		}
+
+		$0 ~ /^ \*/ && man {
+			pl = $0 ~ /^ \*$/ ? 0 : pl + 1
+
+			if (!pl) {
+				note_end()
+				literal_end()
+			}
+
+			if ($0 ~ /^ \*  /)
+				literal_start()
+			else if ($0 ~ /:.*[^ \t]/ && pl == 1)
+				note_start()
+
+			if (literal)
+				sect = (sect ? sect : "") format_literal($0)
+			else
+				sect = trim_sect_start((sect ? sect : "") format_sect($0))
+			next
+		}
+
+		$0 == "" && man {
+			s = format_bitfield(s)
+			s = format_continuation(s)
+
+			if (cmd == "name" && is_name(s))
+				name = (name ? name " ,\n" : "") \
+					sprintf(".Nm %s", format_name(s))
+			if (cmd == "description") {
+				print_description(s)
+
+				if (decl)
+					printf("%s", decl)
+
+				if (desc)
+					printf("%s", desc)
+			}
+
+			decl = ""
+			desc = ""
+			short = ""
+			args = ""
+			sect = ""
+			literal = 0
+			man = 0
+			s = ""
+		}
+
+		$0 !~ /^ \*/ && man {
+			if (is_fn(s)) {
+				sub(/^\s+/, "")
+				s = s ? s " " $0 : $0
+			} else
+				s = s ? s "\n" $0 : $0
+		}
+
+		END {
+			if (cmd == "description")
+				print ".El"
+
+			if (cmd == "name")
+				print name
+		}
+	' "$@"
+}
+
+cmd_name()
+{
+	manual name "$@"
+}
+
+cmd_description()
+{
+	manual description "$@"
+}
+
+cmd_source()
+{
+	awk '
+		$0 ~ /^\.so / {
+			system("cat " $2)
+			next
+		}
+
+		{ print }
+	' "$@"
+}
+
+cmd_html-filter()
+{
+	sed '/^<table class="foot">$/,/<\/table>/d' |
+	sed '/^<table class="head">$/,/<\/table>/d'
+}
+
+cmd="$1"
+shift
+cmd_"$cmd" "$@"

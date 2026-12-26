@@ -61,11 +61,9 @@ struct sndh_timer {
 /**
  * sndh_identify - is data SNDH?
  * @data: data
- * @size: size in bytes of data, or greater
+ * @size: size of data in octets, or greater
  *
- * Note that @size must be at least SNDH_PROLOGUE_SIZE bytes.
- *
- * Return: %true if data seems to be SNDH, otherwise %false
+ * Return: %true if data seems to be SNDH, otherwise %false.
  */
 bool sndh_identify(const void *data, size_t size);
 
@@ -73,9 +71,9 @@ bool sndh_identify(const void *data, size_t size);
  * sndh_tag_subtune_count - get SNDH subtune count
  * @subtune_count: SNDH subtune count result, if determined
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: %true on success, otherwise %false
+ * Return: %true on success, otherwise %false.
  */
 bool sndh_tag_subtune_count(int *subtune_count,
 	const void *data, const size_t size);
@@ -84,9 +82,9 @@ bool sndh_tag_subtune_count(int *subtune_count,
  * sndh_tag_default_subtune - get SNDH default subtune
  * @default_subtune: default SNDH subtune result, if determined
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: %true on success, otherwise %false
+ * Return: %true on success, otherwise %false.
  */
 bool sndh_tag_default_subtune(int *default_subtune,
 	const void *data, const size_t size);
@@ -94,11 +92,11 @@ bool sndh_tag_default_subtune(int *default_subtune,
 /**
  * sndh_tag_subtune_time - get SNDH subtune duration time
  * @duration: result of SNDH subtune duration in seconds, if determined
- * @subtune: subtune number, starting from 1
+ * @subtune: subtune number, from 1
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: %true on success, otherwise %false
+ * Return: %true on success, otherwise %false.
  */
 bool sndh_tag_subtune_time(float *duration, int subtune,
 	const void *data, const size_t size);
@@ -107,9 +105,9 @@ bool sndh_tag_subtune_time(float *duration, int subtune,
  * sndh_tag_timer - get SNDH timer
  * @timer: SNDH timer result, if determined
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: %true on success, otherwise %false
+ * Return: %true on success, otherwise %false.
  */
 bool sndh_tag_timer(struct sndh_timer *timer,
 	const void *data, const size_t size);
@@ -117,11 +115,11 @@ bool sndh_tag_timer(struct sndh_timer *timer,
 /**
  * sndh_tag_title - get SNDH title
  * @title: SNDH title result, UTF-8 encoded, if determined
- * @length: maximum length of title buffer including NUL
+ * @length: maximum length of title buffer including %NUL
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: %true on success, otherwise %false
+ * Return: %true on success, otherwise %false.
  */
 bool sndh_tag_title(char *title, size_t length,
 	const void *data, const size_t size);
@@ -129,11 +127,11 @@ bool sndh_tag_title(char *title, size_t length,
 /**
  * sndh_tag_composer - get SNDH composer
  * @composer: SNDH composer result, UTF-8 encoded, if determined
- * @length: maximum length of composer buffer including NUL
+ * @length: maximum length of composer buffer including %NUL
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: %true on success, otherwise %false
+ * Return: %true on success, otherwise %false.
  */
 bool sndh_tag_composer(char *composer, size_t length,
 	const void *data, const size_t size);
@@ -141,11 +139,11 @@ bool sndh_tag_composer(char *composer, size_t length,
 /**
  * sndh_tag_year - get SNDH year
  * @year: SNDH year result, typically an integer string, if determined
- * @length: maximum length of year buffer including NUL
+ * @length: maximum length of year buffer including %NUL
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: %true on success, otherwise %false
+ * Return: %true on success, otherwise %false.
  */
 bool sndh_tag_year(char *year, size_t length,
 	const void *data, const size_t size);
@@ -153,12 +151,12 @@ bool sndh_tag_year(char *year, size_t length,
 /**
  * sndh_tag_subtune_name - get SNDH subtune name
  * @name: SNDH subtune name result, UTF-8 encoded, if determined
- * @length: maximum length of name buffer including NUL
- * @subtune: subtune number, starting from 1
+ * @length: maximum length of name buffer including %NUL
+ * @subtune: subtune number, from 1
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: %true on success, otherwise %false
+ * Return: %true on success, otherwise %false.
  */
 bool sndh_tag_subtune_name(char *name, size_t length,
 	int subtune, const void *data, const size_t size);
@@ -166,51 +164,83 @@ bool sndh_tag_subtune_name(char *name, size_t length,
 /**
  * sndh_init_address - SNDH init address relative start of data
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: address relative start of data, otherwise zero
+ * Return: Address offset relative start of data, otherwise zero.
  */
 size_t sndh_init_address(const void *data, const size_t size);
 
 /**
  * sndh_exit_address - SNDH exit address relative start of data
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: address relative start of data, otherwise zero
+ * Return: Address offset relative start of data, otherwise zero.
  */
 size_t sndh_exit_address(const void *data, const size_t size);
 
 /**
  * sndh_play_address - SNDH play address relative start of data
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Return: address relative start of data, otherwise zero
+ * Return: Address offset relative start of data, otherwise zero.
  */
 size_t sndh_play_address(const void *data, const size_t size);
 
 #if !defined(__cplusplus) /* Advanced SNDH tag API is not yet ready for C++. */
 
-/** sndh_tag_name - SNDH tag name */
+/**
+ * sndh_tag_name - SNDH tag name
+ *
+ * Use with sndh_for_each_tag(),
+ * sndh_for_each_tag_with_diagnostic(),
+ * sndh_for_each_tag_with_header_size() or
+ * sndh_for_each_tag_with_header_size_and_diagnostic().
+ */
 #define sndh_tag_name (sndh_cursor__.tag->name)
 
-/** sndh_tag_text - SNDH tag UTF-8 text representation */
+/**
+ * sndh_tag_text - SNDH tag UTF-8 text representation
+ *
+ * Use with sndh_for_each_tag(),
+ * sndh_for_each_tag_with_diagnostic(),
+ * sndh_for_each_tag_with_header_size() or
+ * sndh_for_each_tag_with_header_size_and_diagnostic().
+ */
 #define sndh_tag_text (sndh_cursor__.text)
 
-/** sndh_tag_value - SNDH tag raw string representation */
+/**
+ * sndh_tag_value - SNDH tag raw string representation
+ *
+ * Use with sndh_for_each_tag(),
+ * sndh_for_each_tag_with_diagnostic(),
+ * sndh_for_each_tag_with_header_size() or
+ * sndh_for_each_tag_with_header_size_and_diagnostic().
+ */
 #define sndh_tag_value (sndh_cursor__.value)
 
-/** sndh_tag_integer - SNDH tag integer representation */
+/**
+ * sndh_tag_integer - SNDH tag integer representation
+ *
+ * Use with sndh_for_each_tag(),
+ * sndh_for_each_tag_with_diagnostic(),
+ * sndh_for_each_tag_with_header_size() or
+ * sndh_for_each_tag_with_header_size_and_diagnostic().
+ */
 #define sndh_tag_integer (sndh_cursor__.integer)
 
 /**
  * sndh_for_each_tag - iterate over SNDH tags
  * @data: SNDH data
- * @size: size in bytes of SNDH data
+ * @size: size of SNDH data in octets
  *
- * Note that some tags such as "TIME" and "!#SN" may have multiple values
- * and be given more than once.
+ * Note: Some tags such as "TIME" and "!#SN" may have multiple values
+ * and may be given more than once.
+ *
+ * Example: Print all SNDH tags:
+ *  sndh_for_each_tag (sndh_data, sndh_size)
+ *          printf("%s %s\n", sndh_tag_name, sndh_tag_text);
  */
 #define sndh_for_each_tag(data, size)					\
 	sndh_for_each_tag_with_header_size_and_diagnostic((data), (size), NULL, NULL)
@@ -218,42 +248,36 @@ size_t sndh_play_address(const void *data, const size_t size);
 /**
  * sndh_for_each_tag_with_diagnostic - iterate over SNDH tags with diagnostic
  * @data: SNDH data
- * @size: size in bytes of SNDH data
- * @diag: pointer to &struct sndh_diagnostic with warning and error callbacks,
- * 	or %NULL to ignore
+ * @size: size of SNDH data in octets
+ * @diag: pointer to &struct sndh_diagnostic with callbacks, or %NULL to ignore
  *
- * Note that some tags such as "TIME" and "!#SN" may have multiple values
- * and be given more than once.
+ * Note: Some tags such as "TIME" and "!#SN" may have multiple values
+ * and may be given more than once.
  */
 #define sndh_for_each_tag_with_diagnostic(data, size, diag)		\
 	sndh_for_each_tag_with_header_size_and_diagnostic((data), (size), NULL, (diag))
 
 /**
- * sndh_for_each_tag_with_header_size - iterate over SNDH tags and compute
- * 	SNDH header size
+ * sndh_for_each_tag_with_header_size - iterate over SNDH tags and compute SNDH header size
  * @data: SNDH data
- * @size: size in bytes of SNDH data
- * @header_size: pointer to &size_t to store SNDH header size, or %NULL to
- * 	ignore
+ * @size: size of SNDH data in octets
+ * @header_size: pointer to &size_t to store SNDH header size, or %NULL to ignore
  *
- * Note that some tags such as "TIME" and "!#SN" may have multiple values
- * and be given more than once.
+ * Note: Some tags such as "TIME" and "!#SN" may have multiple values
+ * and may be given more than once.
  */
 #define sndh_for_each_tag_with_header_size(data, size, header_size)	\
 	sndh_for_each_tag_with_header_size_and_diagnostic((data), (size), (header_size), NULL)
 
 /**
- * sndh_for_each_tag_with_header_size_and_diagnostic - iterate over SNDH tags
- * 	and compute size with diagnostic
+ * sndh_for_each_tag_with_header_size_and_diagnostic - iterate over SNDH tags and compute size with diagnostic
  * @data: SNDH data
- * @size: size in bytes of SNDH data
- * @header_size: pointer to &size_t to store SNDH header size, or %NULL to
- * 	ignore
- * @diag: pointer to &struct sndh_diagnostic with warning and error callbacks,
- * 	or %NULL to ignore
+ * @size: size of SNDH data in octets
+ * @header_size: pointer to &size_t to store SNDH header size, or %NULL to ignore
+ * @diag: pointer to &struct sndh_diagnostic with callbacks, or %NULL to ignore
  *
- * Note that some tags such as "TIME" and "!#SN" may have multiple values
- * and be given more than once.
+ * Note: Some tags such as "TIME" and "!#SN" may have multiple values
+ * and may be given more than once.
  */
 #define sndh_for_each_tag_with_header_size_and_diagnostic(data, size, header_size, diag)\
 	for (struct sndh_cursor sndh_cursor__ =				\
@@ -265,6 +289,9 @@ size_t sndh_play_address(const void *data, const size_t size);
  * @warn: diagnostic warning message
  * @error: diagnostic error message
  * @arg: optional callback argument, can be %NULL
+ *
+ * See also: sndh_for_each_tag_with_diagnostic(),
+ * sndh_for_each_tag_with_header_size_and_diagnostic()
  */
 struct sndh_diagnostic {
 	void (*warn)(void *arg, const char *fmt, ...)

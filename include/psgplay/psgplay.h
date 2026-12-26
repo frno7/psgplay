@@ -10,17 +10,48 @@
 #include <stdint.h>
 
 /**
+ * DOC: Example
+ *
+ * Write 44.1 kHz 16-bit stereo samples from track 1 on standard output:
+ *
+ *  struct psgplay *pp = psgplay_init(sndh_data, sndh_size, 1, 44100);
+ *  if (!pp)
+ *          goto error;
+ *  
+ *  for (;;) {
+ *          struct psgplay_stereo buffer[4096];
+ *  
+ *          const ssize_t r = psgplay_read_stereo(pp,
+ *                  buffer, ARRAY_SIZE(buffer));
+ *  
+ *          if (r <= 0)
+ *                  break;
+ *  
+ *          const ssize_t s = sizeof(struct psgplay_stereo[r]);
+ *          const ssize_t w = write(STDOUT_FILENO, buffer, s);
+ *  
+ *          if (w != s)
+ *                  break;
+ *  }
+ *  
+ *  psgplay_free(pp);
+ */
+
+/**
  * psgplay_init - initialise PSG play
  * @data: SNDH data, must not be in compressed form
  * @size: SNDH size in octets
- * @track: subtune to play
+ * @track: subtune to play, from 1
  * @frequency: stereo sample frequency in Hz, or zero for digital reading
+ *
+ * Use sndh_tag_subtune_count() to determine the number of subtunes, and
+ * sndh_tag_default_subtune() for the default subtune.
  *
  * Use psgplay_read_stereo() if @frequency is nonzero, otherwise use
  * psgplay_read_digital().
  *
  * Return: PSG play object, which must be freed with psgplay_free(),
- * 	or %NULL on failure
+ * 	or %NULL on failure.
  */
 struct psgplay *psgplay_init(const void *data, size_t size,
 	int track, int frequency);
@@ -40,6 +71,10 @@ void psgplay_free(struct psgplay *pp);
  * Calling psgplay_stop() is optional, but it will allow PSG play to fade out
  * stereo samples, which prevents a sharp and often audible cut-off noise.
  *
+ * The cut-off noise is due to the YM2149 PSG unipolar signal being
+ * transformed into a bipolar signal for stereo sample mixing. PSG play
+ * automatically fade in stereo samples for the first 10 ms.
+ *
  * psgplay_stop() is mostly intended for interactive use, when the stop
  * condition is not known in advance.
  *
@@ -47,12 +82,8 @@ void psgplay_free(struct psgplay *pp);
  * after which it will permanently return zero to indicate that it has finished
  * fading out and there are no more samples to be read.
  *
- * See also psgplay_stop_at_time(), psgplay_stop_digital_at_sample() and
- * psgplay_unstop().
- *
- * The cut-off noise is due to the YM2149 PSG unipolar signal being
- * transformed into a bipolar signal for stereo sample mixing. PSG play
- * automatically fade in stereo samples for the first 10 ms.
+ * See also: psgplay_stop_at_time(), psgplay_stop_digital_at_sample(),
+ * psgplay_unstop()
  */
 void psgplay_stop(struct psgplay *pp);
 
@@ -69,23 +100,22 @@ void psgplay_stop(struct psgplay *pp);
 void psgplay_unstop(struct psgplay *pp);
 
 /**
- * psgplay_stop_at_time - stop PSG play after a given time
+ * psgplay_stop_at_time - stop PSG play at a given time
  * @pp: PSG play object to stop
- * @time: time in seconds, from the start of the SNDH tune, to stop at
+ * @time: time to stop at, in seconds, from the start of the SNDH tune
  *
  * Calling psgplay_stop_at_time() is optional, but it will allow PSG play
  * to prefade out stereo samples, which prevents a sharp and often audible
  * cut-off noise.
  *
- * Note: psgplay_read_stereo() will permanently return zero to indicate that
- * it has finished fading out and there are no more samples to be read.
- *
- * See also psgplay_stop(), psgplay_unstop() and
- * psgplay_stop_digital_at_sample().
- *
  * The cut-off noise is due to the YM2149 PSG unipolar signal being
  * transformed into a bipolar signal for stereo sample mixing. PSG play
  * automatically fade in stereo samples for the first 10 ms.
+ *
+ * Note: psgplay_read_stereo() will permanently return zero to indicate that
+ * it has finished fading out and there are no more samples to be read.
+ *
+ * See also: psgplay_stop(), psgplay_unstop(), psgplay_stop_digital_at_sample()
  */
 void psgplay_stop_at_time(struct psgplay *pp, float time);
 
